@@ -1,0 +1,44 @@
+require "rails_helper"
+
+RSpec.describe "Profiles", type: :request do
+  describe "GET /profile/:slug" do
+    let(:freelancer) do
+      User.create!(email: "freelancer@example.com", password: "password123",
+                   display_name: "Test Freelancer", reviewable: true)
+    end
+
+    def review_with(status:, body:)
+      client = User.create!(email: "#{status}@example.com", password: "password123",
+                            display_name: "#{status.capitalize} Client", reviewable: false)
+      Review.create!(reviewer: client, reviewee: freelancer, stars: 3, body: body, status: status)
+    end
+
+    it "shows a flagged review with the disputed label" do
+      review_with(status: "flagged", body: "Flagged review that should still show.")
+
+      get profile_path(freelancer.slug)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Flagged review that should still show.")
+      expect(response.body).to include("Disputed by freelancer")
+    end
+
+    it "does not label a published review as disputed" do
+      review_with(status: "published", body: "Published review with no dispute.")
+
+      get profile_path(freelancer.slug)
+
+      expect(response.body).to include("Published review with no dispute.")
+      expect(response.body).not_to include("Disputed by freelancer")
+    end
+
+    it "does not show a hidden review" do
+      review_with(status: "hidden", body: "Hidden review that should not show.")
+
+      get profile_path(freelancer.slug)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).not_to include("Hidden review that should not show.")
+    end
+  end
+end

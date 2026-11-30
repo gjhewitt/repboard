@@ -4,6 +4,9 @@
       <strong><%= review.reviewer.display_name %></strong>
       <span><%= "⭐" * review.stars %></span>
     </div>
+    <% if review.flagged? %>
+      <span class="badge text-bg-light border fw-normal mt-2">Disputed by freelancer · under review</span>
+    <% end %>
     <p class="mt-2 mb-1"><%= review.body %></p>
     <small class="text-muted"><%= review.created_at.strftime("%B %d, %Y") %></small>
   </div>
