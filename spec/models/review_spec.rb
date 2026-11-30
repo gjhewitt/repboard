@@ -38,7 +38,8 @@ RSpec.describe Review, type: :model do
       client = User.create!(email: "#{status}@example.com", password: "password123",
                             display_name: "#{status.capitalize} Client", reviewable: false)
       Review.create!(reviewer: client, reviewee: freelancer, stars: 4,
-                     body: "Solid work and good communication.", status: status)
+                     body: "Solid work and good communication.", status: status,
+                     flag_reason: ("spam" if status == "flagged"))
     end
 
     it "includes published and flagged reviews and excludes hidden ones" do
@@ -47,6 +48,79 @@ RSpec.describe Review, type: :model do
       review_with_status("hidden")
 
       expect(Review.visible).to contain_exactly(published, flagged)
+    end
+  end
+
+    describe "flagging" do
+    let(:freelancer) do
+      User.create!(email: "freelancer@example.com", password: "password123",
+                   display_name: "Test Freelancer", reviewable: true)
+    end
+    let(:client) do
+      User.create!(email: "client@example.com", password: "password123",
+                   display_name: "Test Client", reviewable: false)
+    end
+    let(:review) do
+      Review.create!(reviewer: client, reviewee: freelancer, stars: 2,
+                     body: "Late and did not communicate.")
+    end
+
+    it "requires a flag reason when flagged" do
+      review.status = :flagged
+
+      expect(review).not_to be_valid
+      expect(review.errors[:flag_reason]).to include("can't be blank")
+    end
+
+    it "flags a published review with a reason and records when" do
+      expect(review.flag("spam")).to be(true)
+
+      review.reload
+      expect(review).to be_flagged
+      expect(review.flag_reason).to eq("spam")
+      expect(review.flagged_at).to be_present
+    end
+
+    it "does not flag without a reason" do
+      expect(review.flag("")).to be(false)
+      expect(review.reload).to be_published
+    end
+
+    it "cannot flag a review that is already flagged" do
+      review.flag("spam")
+
+      expect(review).not_to be_flaggable
+      expect(review.flag("abusive")).to be(false)
+      expect(review.reload.flag_reason).to eq("spam")
+    end
+
+    it "cannot flag a hidden review" do
+      review.update!(status: :hidden)
+
+      expect(review).not_to be_flaggable
+    end
+
+    it "withdraws back to published and keeps the flag history" do
+      review.flag("spam")
+
+      expect(review.withdraw_flag).to be(true)
+      review.reload
+      expect(review).to be_published
+      expect(review.flag_reason).to eq("spam")
+      expect(review.flagged_at).to be_present
+    end
+
+    it "cannot flag again after withdrawing" do
+      review.flag("spam")
+      review.withdraw_flag
+
+      expect(review).not_to be_flaggable
+      expect(review.flag("spam")).to be(false)
+    end
+
+    it "cannot withdraw a review that is not flagged" do
+      expect(review).not_to be_withdrawable
+      expect(review.withdraw_flag).to be(false)
     end
   end
 end

@@ -39,7 +39,8 @@ RSpec.describe User, type: :model do
       client = User.create!(email: "#{status}@example.com", password: "password123",
                             display_name: "#{status.capitalize} Client", reviewable: false)
       Review.create!(reviewer: client, reviewee: freelancer, stars: stars,
-                     body: "Solid work and good communication.", status: status)
+                     body: "Solid work and good communication.", status: status,
+                     flag_reason: ("spam" if status == "flagged"))
     end
 
     # Star values are picked so each wrong rule gives a different average:
