@@ -4,6 +4,8 @@
 #
 #  id          :bigint           not null, primary key
 #  body        :text
+#  flag_reason :string
+#  flagged_at  :datetime
 #  stars       :integer
 #  status      :string           default("published"), not null
 #  created_at  :datetime         not null

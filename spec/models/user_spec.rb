@@ -1,3 +1,31 @@
+# == Schema Information
+#
+# Table name: users
+#
+#  id                     :bigint           not null, primary key
+#  avatar_url             :string
+#  bio                    :text
+#  display_name           :string
+#  email                  :citext           default(""), not null
+#  encrypted_password     :string           default(""), not null
+#  links_count            :integer          default(0), not null
+#  remember_created_at    :datetime
+#  reset_password_sent_at :datetime
+#  reset_password_token   :string
+#  reviewable             :boolean          default(FALSE)
+#  reviews_given_count    :integer          default(0), not null
+#  reviews_received_count :integer          default(0), not null
+#  slug                   :citext
+#  created_at             :datetime         not null
+#  updated_at             :datetime         not null
+#
+# Indexes
+#
+#  index_users_on_display_name          (display_name)
+#  index_users_on_email                 (email) UNIQUE
+#  index_users_on_reset_password_token  (reset_password_token) UNIQUE
+#  index_users_on_slug                  (slug) UNIQUE
+#
 require "rails_helper"
 
 RSpec.describe User, type: :model do
