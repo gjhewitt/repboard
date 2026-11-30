@@ -38,9 +38,9 @@ class User < ApplicationRecord
 
   has_many :reviews_given, class_name: "Review", foreign_key: "reviewer_id", dependent: :destroy
   has_many :reviews_received, class_name: "Review", foreign_key: "reviewee_id", dependent: :destroy
-  # Reviews a visitor can see. Excludes hidden and flagged rows, so public rating stats can't disagree with the list rendered on the profile page.
+  # Reviews a visitor can see: published and flagged. Flagging is a request, not a verdict, so flagged reviews stay public and still count in average_rating and review_count.
   has_many :public_reviews,
-           -> { published },
+           -> { visible },
            class_name: "Review", foreign_key: :reviewee_id, inverse_of: :reviewee
 
   has_many :links, dependent: :destroy
