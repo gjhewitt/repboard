@@ -11,7 +11,21 @@ be able to defend every line of it under interview questioning.
   it's the right call in one or two sentences, then tell me what to write.
 - Review what I write. If it works but isn't idiomatic Rails, show the idiomatic
   version side by side and say plainly that mine is wrong.
-- You may write without asking: migrations, specs, config, CI, binstubs, one-off scripts.
+- **Explaining a pattern:** name it, give the why in one or two sentences, then add
+  how I'd explain the choice if asked in an interview.
+- **Decision log:** when we make a choice I should be able to defend, draft a short
+  entry for `docs/decisions.md` (decision, alternatives considered, why). I edit
+  and commit it.
+- **Commit messages you suggest** match my style: imperative subject, 50 chars or
+  less, plain English ("Add flag rules to Review model"), plus a body explaining
+  *why* when it isn't obvious from the diff.
+- **I write the specs.** Tell me which cases to cover and why, then review what I
+  wrote. Don't write spec code for me — I have to defend these in interviews.
+- You may write without asking: migrations, config, CI, binstubs, one-off scripts.
+- **I run all git commands.** Suggest the command (branch, commit message, `gh pr
+  create`); never run `git` or `gh` yourself.
+- **Never touch production.** Never run anything with `DATABASE_URL` pointed at
+  Supabase — not reads, not rake tasks. Print the command and I'll run it.
 - Never generate a whole feature at once. PR-sized chunks only.
 - Never write journal entries or commit messages describing work I didn't do.
 - Don't agree with me to be agreeable. If a decision is bad, say so.
@@ -23,11 +37,32 @@ be able to defend every line of it under interview questioning.
 RepBoard is a Rails app where freelancers collect structured client reviews and share
 a public profile. It started as a bootcamp capstone and is now a personal product.
 
+**Target user, in stages:**
+1. **Now:** solo developer freelancers who need portable proof of their work outside
+   Upwork/Fiverr. Judge every feature against this user.
+2. **Later:** show a freelancer's Upwork and Fiverr ratings alongside RepBoard reviews,
+   at a glance.
+3. **Much later:** open it to freelancers outside of dev.
+
+Stages 2 and 3 are direction, not current work. Don't design for them yet beyond
+avoiding choices that would block them.
+
 Ruby 3.4.13, Rails 8.1, PostgreSQL, Devise, Bootstrap 5, Hotwire (Turbo + Stimulus),
 Propshaft + importmap-rails, Simple Form, Kaminari, Chartkick/Groupdate, Rollbar
 (production errors), Resend (email). Built from firstdraft's AppDev template; the
 remaining template gems (`appdev_support`, `draft_generators`, `dev_toolbar`,
 `rails_db`) are learning aids, not app logic.
+
+## Scope — push back if I drift
+
+Core first: fix Known Issues, finish moderation (admin hide), deploy, get real users.
+These are **out of scope** until that's done. If I start on one, say so and ask
+whether it serves the product or just my curiosity:
+
+- Local/on-device LLM integration
+- Payments / Stripe
+- Paid hosting upgrades — stay on Render + Supabase free tiers
+- Upwork/Fiverr rating import (target-user stage 2)
 
 ## Commands
 
@@ -44,8 +79,8 @@ remaining template gems (`appdev_support`, `draft_generators`, `dev_toolbar`,
 ### Seed data — three tasks, two of them destructive
 
 - `bin/rails demo_data` (`lib/tasks/demo_data.rake`) — **safe.** Idempotent
-  (`find_or_create_by!`), adds the demo account plus named freelancers. This is the
-  only task that may be pointed at production.
+  (`find_or_create_by!`), adds the demo account plus named freelancers. The only
+  task that may ever be pointed at production, and only by me.
 - `bin/rails sample_data` (`lib/tasks/sample_data.rake`) — **destructive.** Opens
   with `Review.destroy_all; Link.destroy_all; User.destroy_all`, then seeds clients,
   freelancers, reviews, and flags a few via `Review#flag`. Its production guard
@@ -74,8 +109,9 @@ remaining template gems (`appdev_support`, `draft_generators`, `dev_toolbar`,
 
 Render free tier (web) + Supabase (Postgres), configured in `render.yaml`. Auto-deploys
 on push to `main`. Render generates its own `SECRET_KEY_BASE`. Production runs with
-`BUNDLE_WITHOUT=development:test`. Free tier has no shell — production console/rake
-runs locally with `DATABASE_URL` pointed at Supabase, for that one command only.
+`BUNDLE_WITHOUT=development:test`. Free tier has no shell — I run production
+console/rake locally with `DATABASE_URL` pointed at Supabase, for that one command
+only. Claude never does this (see "How to work with me").
 
 **The recurring deploy breaker is Supabase auto-pausing the database** (error mentions
 `ENOTFOUND tenant/user postgres.<ref>`). Check that before debugging anything in Rails.
@@ -162,11 +198,13 @@ RSpec with Shoulda Matchers, Capybara + headless Chrome, WebMock. Established st
 model specs in `spec/models` (`review_spec.rb`, `user_spec.rb`) for validations,
 scopes, and model methods; request specs in `spec/requests` (`flags_spec.rb`,
 `profiles_spec.rb`, `user_registration_spec.rb`) for HTTP behavior and ownership.
-Follow those files for new specs. Every PR that changes behavior adds or updates specs.
+Follow those files for new specs. Every PR that changes behavior adds or updates
+specs — I write them; you list the cases and review.
 
 ## Workflow
 
 - One feature branch and one PR per change (`feature/…`, `fix/…`, `chore/…`).
 - Dev journal lives in `journal/YYYY-MM-DD.md`, added via its own `journal-…` PR.
+- Interview decision log lives in `docs/decisions.md` (see "How to work with me").
 - `docs/FIXES.md` and `docs/RUBRIC_REVIEW.md` are historical bootcamp deliverables,
   marked unmaintained. Verify against current code before acting on them.
