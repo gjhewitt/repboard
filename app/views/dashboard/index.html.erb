@@ -63,34 +63,23 @@
                 <small class="text-muted"><%= review.created_at.strftime("%B %d, %Y") %></small>
 
                 <% if review.flagged? %>
-                  <span class="badge bg-warning text-dark ms-2">⚠️ Flagged as disputed</span>
+                  <span class="badge text-bg-light border fw-normal ms-2">Disputed · <%= review.flag_reason.humanize %></span>
                 <% elsif review.hidden? %>
-                  <span class="badge bg-secondary ms-2">🚫 Hidden from public</span>
+                  <span class="text-muted small ms-2">Hidden by admin</span>
+                <% elsif review.flagged_at.present? %>
+                  <span class="text-muted small ms-2">Flag withdrawn</span>
                 <% end %>
 
-                <div class="mt-3 d-flex gap-2">
-                  <% unless review.published? %>
-                    <%= button_to "Publish",
-                                  moderate_review_path(review),
-                                  method: :patch,
-                                  params: { status: "published" },
-                                  class: "btn btn-sm btn-outline-success" %>
-                  <% end %>
-
-                  <% unless review.flagged? %>
-                    <%= button_to "Flag as disputed",
-                                  moderate_review_path(review),
-                                  method: :patch,
-                                  params: { status: "flagged" },
-                                  class: "btn btn-sm btn-outline-warning" %>
-                  <% end %>
-
-                  <% unless review.hidden? %>
-                    <%= button_to "Hide",
-                                  moderate_review_path(review),
-                                  method: :patch,
-                                  params: { status: "hidden" },
-                                  class: "btn btn-sm btn-outline-danger" %>
+                <div class="mt-3">
+                  <% if review.flaggable? %>
+                    <%= form_with url: review_flag_path(review), scope: :flag, class: "d-flex gap-2 align-items-center" do |form| %>
+                      <%= form.label :reason, "Reason for flagging", for: "flag_reason_#{review.id}", class: "visually-hidden" %>
+                      <%= form.select :reason, flag_reason_options, { prompt: "Choose a reason" },
+                                      { id: "flag_reason_#{review.id}", required: true, class: "form-select form-select-sm w-auto" } %>
+                      <%= form.submit "Flag as disputed", class: "btn btn-sm btn-outline-warning" %>
+                    <% end %>
+                  <% elsif review.withdrawable? %>
+                    <%= button_to "Withdraw flag", review_flag_path(review), method: :delete, class: "btn btn-sm btn-outline-secondary" %>
                   <% end %>
                 </div>
               </div>
