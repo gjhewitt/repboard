@@ -111,7 +111,11 @@ task({ sample_data: :environment }) do
   end
 
   puts "Flagging a few reviews so the moderation UI has something to act on..."
-  demo.reviews_received.limit(3).each(&:flagged!)
+  demo.reviews_received.limit(3).each do |review|
+    next if review.flag(Review.flag_reasons.keys.sample)
+
+    raise "Could not flag review #{review.id}: #{review.errors.full_messages.to_sentence}"
+  end
 
   ending = Time.now
 

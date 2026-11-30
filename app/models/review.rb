@@ -4,6 +4,8 @@
 #
 #  id          :bigint           not null, primary key
 #  body        :text
+#  flag_reason :string
+#  flagged_at  :datetime
 #  stars       :integer
 #  status      :string           default("published"), not null
 #  created_at  :datetime         not null
@@ -36,12 +38,48 @@ class Review < ApplicationRecord
     hidden: "hidden"
   }, default: "published"
 
+  enum :flag_reason, {
+    not_a_client: "not_a_client",
+    abusive: "abusive",
+    personal_info: "personal_info",
+    spam: "spam"
+  }, prefix: true, validate: { allow_nil: true }
+
   validates :stars, presence: true, inclusion: { in: 1..5 }
   validates :body, presence: true, length: { minimum: 10, maximum: 1000 }
   validates :reviewer_id, uniqueness: { scope: :reviewee_id, message: "you have already reviewed this freelancer" }
+  validates :flag_reason, presence: true, if: :flagged?
 
   validate :reviewer_must_be_a_client
   validate :reviewee_must_be_a_freelancer
+
+  # Flag once, only while published. Withdrawing keeps flagged_at,
+  # so a review can't be flagged again (no flag/withdraw/re-flag cycling).
+  def flaggable?
+    published? && flagged_at.nil?
+  end
+
+  def withdrawable?
+    flagged?
+  end
+
+  def flag(reason)
+    unless flaggable?
+      errors.add(:base, "This review can't be flagged")
+      return false
+    end
+
+    update(status: :flagged, flag_reason: reason, flagged_at: Time.current)
+  end
+
+  def withdraw_flag
+    unless withdrawable?
+      errors.add(:base, "Only a flagged review can be withdrawn")
+      return false
+    end
+
+    update(status: :published)
+  end
 
   private
 

@@ -5,9 +5,9 @@ Rails.application.routes.draw do
   get "/client-dashboard" => "client_dashboard#index", as: :client_dashboard
 
   # Routes for the Review resource:
-  post "/reviews" => "reviews#create", as: :reviews
-  delete "/reviews/:id" => "reviews#destroy", as: :review
-  patch "/reviews/:id/moderate" => "reviews#moderate", as: :moderate_review
+  resources :reviews, only: [ :create, :destroy ] do
+    resource :flag, only: [ :create, :destroy ]
+  end
 
   # Profile page
   get "/profile/:slug" => "profiles#show", as: :profile

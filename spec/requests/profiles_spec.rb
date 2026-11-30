@@ -10,7 +10,7 @@ RSpec.describe "Profiles", type: :request do
     def review_with(status:, body:)
       client = User.create!(email: "#{status}@example.com", password: "password123",
                             display_name: "#{status.capitalize} Client", reviewable: false)
-      Review.create!(reviewer: client, reviewee: freelancer, stars: 3, body: body, status: status)
+      Review.create!(reviewer: client, reviewee: freelancer, stars: 3, body: body, status: status, flag_reason: ("spam" if status == "flagged"))
     end
 
     it "shows a flagged review with the disputed label" do

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_05_13_124518) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_200130) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -33,6 +33,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_05_13_124518) do
     t.bigint "reviewer_id", null: false
     t.bigint "reviewee_id", null: false
     t.string "status", default: "published", null: false
+    t.string "flag_reason"
+    t.datetime "flagged_at"
     t.index ["reviewee_id"], name: "index_reviews_on_reviewee_id"
     t.index ["reviewer_id", "reviewee_id"], name: "index_reviews_on_reviewer_id_and_reviewee_id", unique: true
     t.index ["reviewer_id"], name: "index_reviews_on_reviewer_id"
