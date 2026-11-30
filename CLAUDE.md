@@ -11,118 +11,200 @@ be able to defend every line of it under interview questioning.
   it's the right call in one or two sentences, then tell me what to write.
 - Review what I write. If it works but isn't idiomatic Rails, show the idiomatic
   version side by side and say plainly that mine is wrong.
-- You may write without asking: migrations, specs, config, CI, binstubs, one-off scripts.
+- **Explaining a pattern:** name it, give the why in one or two sentences, then add
+  how I'd explain the choice if asked in an interview.
+- **Decision log:** when we make a choice I should be able to defend, draft a short
+  entry for `docs/decisions.md` (decision, alternatives considered, why). I edit
+  and commit it.
+- **Commit messages you suggest** match my style: imperative subject, 50 chars or
+  less, plain English ("Add flag rules to Review model"), plus a body explaining
+  *why* when it isn't obvious from the diff.
+- **I write the specs.** Tell me which cases to cover and why, then review what I
+  wrote. Don't write spec code for me — I have to defend these in interviews.
+- You may write without asking: migrations, config, CI, binstubs, one-off scripts.
+- **I run all git commands.** Suggest the command (branch, commit message, `gh pr
+  create`); never run `git` or `gh` yourself.
+- **Never touch production.** Never run anything with `DATABASE_URL` pointed at
+  Supabase — not reads, not rake tasks. Print the command and I'll run it.
 - Never generate a whole feature at once. PR-sized chunks only.
 - Never write journal entries or commit messages describing work I didn't do.
 - Don't agree with me to be agreeable. If a decision is bad, say so.
+- **Keep this file true.** A PR that fixes a Known Issue below also deletes it from
+  this file. A PR that changes architecture described here updates the section.
 
 ## Project
 
-RepBoard is a Rails 8 app where freelancers collect structured client feedback and showcase a public profile. Ruby on Rails 8, PostgreSQL, Devise, Bootstrap 5, Hotwire (Turbo + Stimulus), Propshaft/importmap-rails. Built from firstdraft's AppDev Rails 8 template (`appdev_support`, `draft_generators`, `dev_toolbar`, `rails_db` gems are learning aids, not app logic).
+RepBoard is a Rails app where freelancers collect structured client reviews and share
+a public profile. It started as a bootcamp capstone and is now a personal product.
+
+**Target user, in stages:**
+1. **Now:** solo developer freelancers who need portable proof of their work outside
+   Upwork/Fiverr. Judge every feature against this user.
+2. **Later:** show a freelancer's Upwork and Fiverr ratings alongside RepBoard reviews,
+   at a glance.
+3. **Much later:** open it to freelancers outside of dev.
+
+Stages 2 and 3 are direction, not current work. Don't design for them yet beyond
+avoiding choices that would block them.
+
+Ruby 3.4.13, Rails 8.1, PostgreSQL, Devise, Bootstrap 5, Hotwire (Turbo + Stimulus),
+Propshaft + importmap-rails, Simple Form, Kaminari, Chartkick/Groupdate, Rollbar
+(production errors), Resend (email). Built from firstdraft's AppDev template; the
+remaining template gems (`appdev_support`, `draft_generators`, `dev_toolbar`,
+`rails_db`) are learning aids, not app logic.
+
+## Scope — push back if I drift
+
+Core first: fix Known Issues, finish moderation (admin hide), deploy, get real users.
+These are **out of scope** until that's done. If I start on one, say so and ask
+whether it serves the product or just my curiosity:
+
+- Local/on-device LLM integration
+- Payments / Stripe
+- Paid hosting upgrades — stay on Render + Supabase free tiers
+- Upwork/Fiverr rating import (target-user stage 2)
 
 ## Commands
 
-- Run server: `bin/dev` (wraps `bin/rails server`)
-- Setup/update env: `bin/setup` (bundles, prepares dev + test DBs, clears logs/tmp)
+- Run server: `bin/dev`
+- Setup/update env: `bin/setup`
 - Console: `bin/rails console`
-- DB: `bin/rails db:create db:migrate db:seed`
-- Tests: `bundle exec rspec` (single file: `bundle exec rspec spec/path/to_spec.rb`, single line: `bundle exec rspec spec/path/to_spec.rb:23`)
-- Lint: `bin/rubocop` (Rails Omakase style — see `.rubocop.yml` for the small set of overrides: old hash syntax allowed, space inside parens allowed)
-- Security scan: `bin/brakeman` — **currently broken.** The binstub exists but the
-  `brakeman` gem is in neither `Gemfile` nor `Gemfile.lock`, so the command fails.
-  Add `gem "brakeman", require: false` to the `:development` group before relying
-  on it, or before enabling the CI job that calls it.
-- CI (`.github/workflows/ci.yml`) is a disabled placeholder — brakeman /
-  importmap-audit / rubocop jobs exist but are all commented out. The only active
-  job echoes "CI jobs disabled". Green checkmarks on GitHub currently mean nothing.
+- Tests: `bundle exec rspec` (single file/line: `bundle exec rspec spec/path_spec.rb:23`)
+- Lint: `bin/rubocop` (Rails Omakase; see `.rubocop.yml` for overrides)
+- Security scan: `bin/brakeman`
+- CI (`.github/workflows/ci.yml`) runs on every PR and push: Brakeman, importmap
+  audit, RuboCop, and RSpec against a Postgres service. A red check is real —
+  don't merge past it. Dependabot keeps Brakeman and GitHub Actions current.
 
 ### Seed data — three tasks, two of them destructive
 
-- `bin/rails demo_data` (`lib/tasks/demo_data.rake`) — **safe.** Idempotent,
-  uses `find_or_create_by!`, adds a demo account plus named freelancers without
-  touching existing records.
-- `rake sample_data` (`lib/tasks/sample_data.rake`) — **destructive.** Opens with
-  `Review.destroy_all; Link.destroy_all; User.destroy_all`, then generates Faker
-  data including 3 flagged reviews on the demo account. Guarded against
-  `Rails.env.production?`. Never run this without saying so first.
-- `bin/rails db:seed` (`db/seeds.rb`) — **destructive.** Full reseed, wipes
-  reviews and users first.
+- `bin/rails demo_data` (`lib/tasks/demo_data.rake`) — **safe.** Idempotent
+  (`find_or_create_by!`), adds the demo account plus named freelancers. The only
+  task that may ever be pointed at production, and only by me.
+- `bin/rails sample_data` (`lib/tasks/sample_data.rake`) — **destructive.** Opens
+  with `Review.destroy_all; Link.destroy_all; User.destroy_all`, then seeds clients,
+  freelancers, reviews, and flags a few via `Review#flag`. Its production guard
+  checks the *process's* `Rails.env`, not which database `DATABASE_URL` points at.
+  Never run it without saying so first.
+- `bin/rails db:seed` (`db/seeds.rb`) — **destructive.** Wipes reviews and users first.
 
 ## Environment (local, macOS)
 
-- Ruby 3.4.10 via Homebrew `ruby@3.4`, despite `.ruby-version` saying 3.4.1. rvm is
-  installed but manages zero rubies and nags on every `cd` into the repo. Harmless.
-  Changing `.ruby-version` deserves its own PR since Render reads it too.
+- Working copy: `~/ruby/repboard`. GitHub (`gjhewitt/repboard`) is the source of truth.
+- Ruby 3.4.13 (matches `.ruby-version`; Render reads that file too).
 - **Bundler must be exactly 2.6.5.** Never run `bundle update --bundler` — RubyGems
-  activates the `BUNDLED WITH` version before running anything, and Render reads
-  the same line.
-- Postgres 15 via Homebrew, superuser role matching the macOS username, trust auth
-  on the local socket.
-- `.env` is required in development and is gitignored via `**/.env*`:
+  activates the `BUNDLED WITH` version, and Render reads the same line.
+- Postgres via Homebrew, superuser role matching the macOS username, trust auth on
+  the local socket.
+- `.env` is required in development and gitignored via `**/.env*`:
   `DATABASE_URL=postgresql://<your-postgres-role>@localhost:5432/repboard_development?pool=5`
-  Since PR #41, `config/database.yml` names databases explicitly: `development:`
-  uses a bare `ENV.fetch("DATABASE_URL")`, `test:` uses the two-arg form with a
-  default. The two-arg form matters — Rails ERB-renders every environment block on
-  boot, so a bare fetch in `test:` would raise `KeyError` on Render.
-- `config/master.key` is absent on this machine (gitignored, lives only in the
-  Codespace). Harmless while nothing reads `Rails.application.credentials`.
-- There is a second copy of this repo at `~/Documents/Claude/Projects/` that gets
-  mounted into Claude desktop sessions. It is **not** the working copy and is often
-  stale. `~/ruby/repboard` is the working copy; GitHub is the source of truth.
+  `config/database.yml`: `development:` uses a bare `ENV.fetch("DATABASE_URL")`,
+  `test:` uses the two-arg form with a default. The two-arg form matters — Rails
+  ERB-renders every environment block on boot, so a bare fetch in `test:` raises
+  `KeyError` on Render.
+- `config/master.key` is absent on this machine. Nothing reads
+  `Rails.application.credentials`; secrets come from ENV.
 
 ## Deployment
 
-Render (web) + Supabase (Postgres), configured in `render.yaml`. Render generates its
-own `SECRET_KEY_BASE`. Production runs with `BUNDLE_WITHOUT=development:test`, so
-development-only gems never load there — this is why local-only breakage from
-`appdev_support` and friends doesn't affect production.
+Render free tier (web) + Supabase (Postgres), configured in `render.yaml`. Auto-deploys
+on push to `main`. Render generates its own `SECRET_KEY_BASE`. Production runs with
+`BUNDLE_WITHOUT=development:test`. Free tier has no shell — I run production
+console/rake locally with `DATABASE_URL` pointed at Supabase, for that one command
+only. Claude never does this (see "How to work with me").
 
-**The recurring deploy breaker is Supabase auto-pausing the database.** Check that
-before debugging anything in Rails.
+**The recurring deploy breaker is Supabase auto-pausing the database** (error mentions
+`ENOTFOUND tenant/user postgres.<ref>`). Check that before debugging anything in Rails.
 
-`config/deploy.yml` is unused Kamal scaffolding from the Rails 8 template, not the
-real deploy path. Ignore it.
+`config/deploy.yml` is unused Kamal scaffolding. Ignore it.
 
 ## Architecture
 
-**Two-sided user model, single `User` table.** There's no separate role model — a `reviewable` boolean on `User` determines whether an account is a freelancer (reviewable, receives reviews) or a client (not reviewable, leaves reviews). This flag drives authorization logic throughout (e.g. `CreateReview` rejects the review if `reviewer.reviewable?` is true — freelancers can't leave reviews).
+**Two-sided user model, single `User` table.** A `reviewable` boolean decides whether
+an account is a freelancer (receives reviews) or a client (leaves reviews). There is
+no admin role yet.
 
-**Service objects for domain logic.** Business logic that doesn't belong in a controller action lives in plain Ruby service classes under `app/services` (currently `CreateReview`), instantiated with keyword args and exposing `#call`, `#error`/other readers for the result. Follow this pattern for new multi-step/validated operations rather than growing controller actions.
+**Validation vs. authorization.** Rules about what a valid record is live in the model
+(`Review` validates the reviewer is a client and the reviewee is a freelancer). Rules
+about who may act are ownership lookups in the controller — e.g. `FlagsController`
+finds the review through `current_user.reviews_received`, so anyone else's review
+404s. Keep that split.
 
-**Slugs via a shared concern.** `User` (and any future sluggable model) includes `Sluggable` (`app/models/concerns/sluggable.rb`), which generates a unique `parameterize`d slug from `display_name` on create, appending `-1`, `-2`, etc. on collision. Profile URLs (`/profile/:slug`) key off this. Note it runs `on: :create` only — renaming a user leaves the old slug, which keeps shared profile links stable.
+**Service objects for multi-step operations.** `app/services/create_review.rb`:
+keyword-arg initializer, `#call`, readers for the result. Follow this shape rather
+than growing controller actions. Single-record state changes belong on the model
+instead (see `Review#flag`).
 
-**Review lifecycle uses an enum status, not soft-delete.** `Review#status` is `published` / `flagged` / `hidden` (default `published`). `ReviewsController#moderate` lets the reviewee (not the reviewer) change status — this is how a freelancer flags/hides a bad review rather than deleting it; `#destroy` is reserved for the reviewer removing their own review. Public profile pages only show `Review.published`.
+**Slugs via a concern.** `Sluggable` generates a unique `parameterize`d slug from
+`display_name` on create only, so renaming keeps shared profile links stable.
+Profiles live at `/profile/:slug` and only resolve for `User.freelancers`.
 
-**Counter caches.** `reviews_given_count`/`reviews_received_count` on `User` and `links_count` are Rails counter caches tied to the `belongs_to` associations on `Review`/`Link` — don't bypass `save`/`create` paths (e.g. bulk SQL) that would skip counter maintenance without also correcting counts. **Counter caches cannot be scoped**: they count every row regardless of `status`, which is why any "how many *published* reviews" question needs a real query, not the cached column.
+**Review moderation: flagging is a request, not a verdict.**
+- `Review#status` is `published` / `flagged` / `hidden`.
+- The reviewee flags with a `flag_reason` enum (`not_a_client`, `abusive`,
+  `personal_info`, `spam`) via `POST /reviews/:review_id/flag`, and can withdraw it
+  via `DELETE`. Logic lives in `Review#flag` / `#withdraw_flag` / `#flaggable?`.
+- A review can be flagged once: withdrawing keeps `flagged_at`, so no re-flag cycling.
+- Flagged reviews **stay public**, labeled "disputed", and **still count** in the
+  average. `Review.visible` (published + flagged) and `User#public_reviews` drive the
+  public profile, `average_rating`, and `review_count`.
+- Only an admin can hide a review. That's planned (moderation PR 3) and not built.
+- `#destroy` is for the reviewer removing their own review.
 
-**Routes are hand-written, not `resources`**, and intentionally partial: `POST /reviews`, `DELETE /reviews/:id`, `PATCH /reviews/:id/moderate` — there is no update or index route for reviews (edits aren't supported; reviews are shown inline on the reviewee's profile and in `/dashboard`/`/client-dashboard`).
+**Routes.** `resources :reviews, only: [:create, :destroy]` with a nested singular
+`resource :flag, only: [:create, :destroy]`. No index/update for reviews — they render
+inline on profiles and dashboards. Dashboards, profile, and settings are hand-written
+named routes.
 
-**Two dashboards, one for each side of the marketplace**: `DashboardController` (`/dashboard`) shows a freelancer their received reviews, with star-rating filtering, Kaminari pagination, and a Groupdate/Chartkick monthly average-rating chart. `ClientDashboardController` (`/client-dashboard`) shows a client the reviews they've given. Both require authentication; neither currently checks `reviewable` to gate which dashboard a user should see.
+**Two dashboards.** `/dashboard` (freelancer: received reviews, star filter, Kaminari
+pagination, Chartkick monthly average, flag/withdraw controls) and `/client-dashboard`
+(client: reviews given). The freelancer dashboard and profile eager-load `:reviewer`;
+keep it that way.
 
-**Frontend is server-rendered ERB + Bootstrap 5 + Stimulus**, no SPA framework. JS is managed via importmap (`config/importmap.rb`), pinned files live in `app/javascript/controllers`. In active use: `star_rating_controller.js` (interactive star input on the review form), `review_form_controller.js` (client-side validation, form submitted with `turbo: false`), `auto_submit_controller.js` (dashboard star filter), `clipboard_controller.js` (copy profile link). **Dead code:** `modal_controller.js` is referenced by no view and is written against Pico CSS, which this app does not use; `hello_controller.js` is leftover scaffolding. Both should be deleted, not wired up.
+**Counter caches.** `reviews_given_count` / `reviews_received_count` / `links_count`
+count every row regardless of `status`. Any "how many public reviews" question needs a
+real query (`public_reviews.count`), not the cached column.
 
-**Solid stack for infra, no Redis.** `solid_cache`/`solid_queue`/`solid_cable` back cache, jobs, and Action Cable directly off Postgres (see `cache`/`queue`/`cable` entries under `production:` in `config/database.yml`, and `db/cache_schema.rb`/`db/queue_schema.rb`/`db/cable_schema.rb`, which are separate schemas from `db/schema.rb`).
+**Frontend.** Server-rendered ERB + Bootstrap 5 + Stimulus, no SPA. Controllers in
+`app/javascript/controllers` are auto-registered by `eagerLoadControllersFrom` —
+adding or deleting the file is the whole change.
+
+**Solid stack, no Redis.** `solid_cache` / `solid_queue` / `solid_cable` run off
+Postgres, with separate schema files (`db/cache_schema.rb` etc.). Solid Queue runs
+inside Puma on Render (`SOLID_QUEUE_IN_PUMA`).
 
 ## Known issues — do not replicate these patterns
 
-1. **Public rating stats include non-public reviews.** `User#average_rating` and
-   `User#review_count` query `reviews_received`, which includes `hidden` and
-   `flagged` rows, while `profiles#show` renders only `published`. The header count
-   and the rendered list disagree, and hiding a review doesn't move the average.
-   Being fixed on branch `gh-scope-public-reviews`.
-2. **N+1 on reviewers.** Neither `profiles#show` nor `dashboard#index` eager-loads
-   `:reviewer`, and `_review.html.erb` calls `review.reviewer.display_name`. No
-   `includes` appears anywhere in `app/`.
-3. **`bin/brakeman` fails** — binstub without a gem. See Commands.
-4. **`links.user_id` is nullable in the schema** while `Link belongs_to :user`
+1. **Production demo profile has no reviews.** `demo_data.rake` creates users only,
+   so the demo profile linked from the landing page is empty.
+2. **Dashboards don't check role.** `/dashboard` and `/client-dashboard` only call
+   `authenticate_user!`; either account type can open either one.
+3. **`links.user_id` is nullable in the schema** while `Link belongs_to :user`
    requires it. Add `null: false` to match the model.
-5. **`settings_controller` permits `_destroy`** and `User` sets
-   `allow_destroy: true`, but no view renders a destroy checkbox. Dead config.
+4. **`settings_controller` permits `_destroy`** and `User` sets `allow_destroy: true`,
+   but no view renders a destroy checkbox. Dead config.
+5. **`appdev_support` is a top-level gem**, so it loads in production. Move it to
+   `:development` or remove it.
+6. **N+1 on the client dashboard.** `ClientDashboardController#index` doesn't
+   `includes(:reviewee)`, and the view calls `review.reviewee` per row. It also uses
+   `order(created_at: :desc)` instead of the existing `recent` scope.
+7. **Inline JS on the client dashboard.** The Share button uses an `onclick`
+   clipboard handler instead of the existing `clipboard_controller.js`.
+8. **`spec/features/sample_spec.rb`** is a template placeholder. Delete it.
 
-## Testing notes
+## Testing
 
-RSpec is configured (`spec/rails_helper.rb`, Capybara + headless Chrome for features, Shoulda Matchers for model specs, WebMock, `rails-controller-testing`) but the suite is effectively empty — `spec/features/sample_spec.rb` is a placeholder (`it "is not graded"`). There is no established spec style to follow yet in this repo; use standard RSpec/Rails conventions (`spec/models`, `spec/requests`, `spec/features`) and Rails' `infer_spec_type_from_file_location!` (already enabled) for new specs.
+RSpec with Shoulda Matchers, Capybara + headless Chrome, WebMock. Established style:
+model specs in `spec/models` (`review_spec.rb`, `user_spec.rb`) for validations,
+scopes, and model methods; request specs in `spec/requests` (`flags_spec.rb`,
+`profiles_spec.rb`, `user_registration_spec.rb`) for HTTP behavior and ownership.
+Follow those files for new specs. Every PR that changes behavior adds or updates
+specs — I write them; you list the cases and review.
 
-## Other repo docs
+## Workflow
 
-`docs/FIXES.md` and `docs/RUBRIC_REVIEW.md` are point-in-time bootcamp deliverables (a prioritized fix list and a grading rubric review) — useful for historical context but not kept in sync with the code; verify against the current source (e.g. the non-RESTful-routes issue in `docs/FIXES.md` no longer matches `config/routes.rb`) before acting on anything in them. Both carry a "Historical" header marking them unmaintained.
+- One feature branch and one PR per change (`feature/…`, `fix/…`, `chore/…`).
+- Dev journal lives in `journal/YYYY-MM-DD.md`, added via its own `journal-…` PR.
+- Interview decision log lives in `docs/decisions.md` (see "How to work with me").
+- `docs/FIXES.md` and `docs/RUBRIC_REVIEW.md` are historical bootcamp deliverables,
+  marked unmaintained. Verify against current code before acting on them.
