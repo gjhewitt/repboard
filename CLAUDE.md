@@ -55,7 +55,7 @@ remaining template gems (`appdev_support`, `draft_generators`, `dev_toolbar`,
 
 ## Scope — push back if I drift
 
-Core first: fix Known Issues, finish moderation (admin hide), deploy, get real users.
+Core first: fix Known Issues, deploy, get real users.
 These are **out of scope** until that's done. If I start on one, say so and ask
 whether it serves the product or just my curiosity:
 
@@ -121,14 +121,20 @@ only. Claude never does this (see "How to work with me").
 ## Architecture
 
 **Two-sided user model, single `User` table.** A `reviewable` boolean decides whether
-an account is a freelancer (receives reviews) or a client (leaves reviews). There is
-no admin role yet.
+an account is a freelancer (receives reviews) or a client (leaves reviews). A separate
+`admin` boolean (default false, not null) marks moderators. Admins are set from the
+console only: `admin` is never in permitted params, and the public demo accounts
+(`demo@repboard.com`, `client@repboard.com`) must never be admins.
 
-**Validation vs. authorization.** Rules about what a valid record is live in the model
-(`Review` validates the reviewer is a client and the reviewee is a freelancer). Rules
-about who may act are ownership lookups in the controller — e.g. `FlagsController`
-finds the review through `current_user.reviews_received`, so anyone else's review
-404s. Keep that split.
+**Validation vs. authorization.** Rules about what a valid record is, or what state
+change is allowed, live in the model (`Review` validates reviewer/reviewee roles;
+`Review#hide` only works on a flagged review). Rules about who may act live in Pundit
+policies (`app/policies`, `Admin::` namespace for admin rules). `ApplicationController`
+runs `verify_authorized`, so every action must call `authorize` or skip it with a
+comment saying why. `FlagsController` skips it on purpose: its ownership check is the
+scoped lookup through `current_user.reviews_received`, so anyone else's review 404s.
+Views ask the same policy (`policy(review).destroy?`) so buttons match the rules. Keep
+that split.
 
 **Service objects for multi-step operations.** `app/services/create_review.rb`:
 keyword-arg initializer, `#call`, readers for the result. Follow this shape rather
@@ -148,13 +154,19 @@ Profiles live at `/profile/:slug` and only resolve for `User.freelancers`.
 - Flagged reviews **stay public**, labeled "disputed", and **still count** in the
   average. `Review.visible` (published + flagged) and `User#public_reviews` drive the
   public profile, `average_rating`, and `review_count`.
-- Only an admin can hide a review. That's planned (moderation PR 3) and not built.
-- `#destroy` is for the reviewer removing their own review.
+- Only an admin decides, and only on a flagged review, at `/admin/reviews` (oldest
+  flag first). Hide → `hidden` (gone from the profile and ratings); Restore →
+  `published` with `flagged_at` kept, so it can't be re-flagged. The decision is final.
+  Logic lives in `Review#hide` / `#restore_from_flag`.
+- `#destroy` is for the reviewer removing their own review, except a hidden one:
+  deleting it would let them post a fresh review and undo the admin's hide.
 
 **Routes.** `resources :reviews, only: [:create, :destroy]` with a nested singular
 `resource :flag, only: [:create, :destroy]`. No index/update for reviews — they render
-inline on profiles and dashboards. Dashboards, profile, and settings are hand-written
-named routes.
+inline on profiles and dashboards. `namespace :admin` has `resources :reviews,
+only: :index` with nested singular `resource :hiding` and `resource :restoration`
+(create only): each admin decision is its own resource. Dashboards, profile, and
+settings are hand-written named routes.
 
 **Two dashboards.** `/dashboard` (freelancer: received reviews, star filter, Kaminari
 pagination, Chartkick monthly average, flag/withdraw controls) and `/client-dashboard`
@@ -177,20 +189,21 @@ inside Puma on Render (`SOLID_QUEUE_IN_PUMA`).
 
 1. **Production demo profile has no reviews.** `demo_data.rake` creates users only,
    so the demo profile linked from the landing page is empty.
-2. **Dashboards don't check role.** `/dashboard` and `/client-dashboard` only call
-   `authenticate_user!`; either account type can open either one.
-3. **`links.user_id` is nullable in the schema** while `Link belongs_to :user`
+2. **`links.user_id` is nullable in the schema** while `Link belongs_to :user`
    requires it. Add `null: false` to match the model.
-4. **`settings_controller` permits `_destroy`** and `User` sets `allow_destroy: true`,
+3. **`settings_controller` permits `_destroy`** and `User` sets `allow_destroy: true`,
    but no view renders a destroy checkbox. Dead config.
-5. **`appdev_support` is a top-level gem**, so it loads in production. Move it to
+4. **`appdev_support` is a top-level gem**, so it loads in production. Move it to
    `:development` or remove it.
-6. **N+1 on the client dashboard.** `ClientDashboardController#index` doesn't
+5. **N+1 on the client dashboard.** `ClientDashboardController#index` doesn't
    `includes(:reviewee)`, and the view calls `review.reviewee` per row. It also uses
    `order(created_at: :desc)` instead of the existing `recent` scope.
-7. **Inline JS on the client dashboard.** The Share button uses an `onclick`
+6. **Inline JS on the client dashboard.** The Share button uses an `onclick`
    clipboard handler instead of the existing `clipboard_controller.js`.
-8. **`spec/features/sample_spec.rb`** is a template placeholder. Delete it.
+7. **`spec/features/sample_spec.rb`** is a template placeholder. Delete it.
+8. **Delete confirm doesn't fire.** The client dashboard's Delete `button_to` uses
+   `data: { confirm: }` (rails-ujs), which Turbo ignores. Use
+   `form: { data: { turbo_confirm: "..." } }` like the admin queue does.
 
 ## Testing
 
