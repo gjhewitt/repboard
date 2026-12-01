@@ -526,7 +526,7 @@ DEPENDENCIES
   pg (~> 1.1)
   propshaft
   pry-rails
-  puma (>= 5.0)
+  puma (~> 8.1)
   rails (~> 8.1.0)
   rails-controller-testing
   rails-erd
