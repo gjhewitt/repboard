@@ -5,7 +5,9 @@ class ReviewPolicy < ApplicationPolicy
     !user.reviewable?
   end
 
+  # A hidden review is an admin's final decision. Deleting it would free the
+  # reviewer to post a fresh, flaggable review and undo the hide.
   def destroy?
-    record.reviewer == user
+    record.reviewer_id == user.id && !record.hidden?
   end
 end

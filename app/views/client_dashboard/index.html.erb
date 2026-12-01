@@ -30,7 +30,9 @@
                       onmouseover="this.style.backgroundColor='#028090'; this.style.color='white';"
                       onmouseout="this.style.backgroundColor='white'; this.style.color='#028090';"
                       onclick="navigator.clipboard.writeText('<%= profile_url(review.reviewee.slug) %>').then(() => { this.textContent = '✓ Copied!'; setTimeout(() => { this.textContent = 'Share'; }, 2000); })">Share</button>
-                    <%= button_to "Delete", review_path(review.id), method: :delete, class: "btn btn-outline-danger btn-sm", data: { confirm: "Are you sure?" } %>
+                    <% if policy(review).destroy? %>
+                      <%= button_to "Delete", review_path(review.id), method: :delete, class: "btn btn-outline-danger btn-sm", data: { confirm: "Are you sure?" } %>
+                    <% end %>
                   </div>
                 </div>
               </div>

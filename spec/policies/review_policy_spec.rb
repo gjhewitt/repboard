@@ -1,9 +1,9 @@
 require "rails_helper"
 
 RSpec.describe ReviewPolicy, type: :policy do
-  let(:client) { User.new(reviewable: false) }
-  let(:other_client) { User.new(reviewable: false) }
-  let(:freelancer) { User.new(reviewable: true) }
+  let(:client) { User.new(id: 1, reviewable: false) }
+  let(:other_client) { User.new(id: 2, reviewable: false) }
+  let(:freelancer) { User.new(id: 3, reviewable: true) }
   let(:review) { Review.new(reviewer: client, reviewee: freelancer) }
 
   permissions :create? do
@@ -27,6 +27,12 @@ RSpec.describe ReviewPolicy, type: :policy do
 
     it "does not let the freelancer who received it delete it" do
       expect(described_class).not_to permit(freelancer, review)
+    end
+
+    it "does not let the reviewer delete a review an admin hid" do
+      review.status = :hidden
+
+      expect(described_class).not_to permit(client, review)
     end
   end
 end
