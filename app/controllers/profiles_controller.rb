@@ -1,4 +1,6 @@
 class ProfilesController < ApplicationController
+  skip_after_action :verify_authorized, only: :show # Public page; visible reviews come from User#public_reviews
+
   def show
     @freelancer = User.freelancers.find_by(slug: params[:slug])
 

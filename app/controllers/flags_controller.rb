@@ -1,6 +1,7 @@
 class FlagsController < ApplicationController
   before_action :authenticate_user!
   before_action :set_review
+  skip_after_action :verify_authorized # Ownership is the scoped lookup in set_review (404 for anyone else)
 
   def create
     if @review.flag(flag_params[:reason])

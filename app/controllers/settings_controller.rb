@@ -1,5 +1,6 @@
 class SettingsController < ApplicationController
   before_action :authenticate_user!
+  skip_after_action :verify_authorized, only: [ :edit, :update ] # Only ever edits current_user
 
   def edit
     @user = current_user
