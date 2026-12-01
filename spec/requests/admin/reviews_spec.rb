@@ -10,10 +10,10 @@ RSpec.describe "Admin::Reviews", type: :request do
                  display_name: "Test Freelancer", reviewable: true)
   end
 
-  def review_from(name, status: "published", flagged_at: nil)
+  def review_from(name, status: "published", flagged_at: nil, stars: 2)
     client = User.create!(email: "#{name}@example.com", password: "password123",
                           display_name: "#{name.capitalize} Client", reviewable: false)
-    Review.create!(reviewer: client, reviewee: freelancer, stars: 2,
+    Review.create!(reviewer: client, reviewee: freelancer, stars: stars,
                    body: "Review written by #{name}.", status: status,
                    flag_reason: ("spam" if status == "flagged"), flagged_at: flagged_at)
   end
@@ -47,6 +47,74 @@ RSpec.describe "Admin::Reviews", type: :request do
       get admin_reviews_path
 
       expect(response).to redirect_to(new_user_session_path)
+    end
+  end
+
+  describe "POST /admin/reviews/:review_id/hiding" do
+    it "hides a flagged review from the profile and the rating" do
+      review_from("kept", stars: 5)
+      disputed = review_from("disputed", stars: 1)
+      disputed.flag("spam")
+      expect(freelancer.average_rating).to eq(3.0)
+      sign_in admin
+
+      post admin_review_hiding_path(disputed)
+
+      expect(response).to redirect_to(admin_reviews_path)
+      expect(disputed.reload).to be_hidden
+      expect(freelancer.average_rating).to eq(5.0)
+
+      get profile_path(freelancer.slug)
+      expect(response.body).to include("Review written by kept.")
+      expect(response.body).not_to include("Review written by disputed.")
+    end
+
+    it "does not let the freelancer hide a review of their own" do
+      disputed = review_from("disputed")
+      disputed.flag("spam")
+      sign_in freelancer
+
+      post admin_review_hiding_path(disputed)
+
+      expect(response).to redirect_to(root_path)
+      expect(flash[:alert]).to eq("You're not allowed to do that.")
+      expect(disputed.reload).to be_flagged
+    end
+
+    it "does not hide a review that was never flagged" do
+      review = review_from("quiet")
+      sign_in admin
+
+      post admin_review_hiding_path(review)
+
+      expect(flash[:alert]).to include("Only a flagged review can be hidden")
+      expect(review.reload).to be_published
+    end
+  end
+
+  describe "POST /admin/reviews/:review_id/restoration" do
+    it "restores a flagged review for good" do
+      disputed = review_from("disputed")
+      disputed.flag("spam")
+      sign_in admin
+
+      post admin_review_restoration_path(disputed)
+
+      expect(response).to redirect_to(admin_reviews_path)
+      disputed.reload
+      expect(disputed).to be_published
+      expect(disputed).not_to be_flaggable
+    end
+
+    it "does not let a non-admin restore" do
+      disputed = review_from("disputed")
+      disputed.flag("spam")
+      sign_in freelancer
+
+      post admin_review_restoration_path(disputed)
+
+      expect(flash[:alert]).to eq("You're not allowed to do that.")
+      expect(disputed.reload).to be_flagged
     end
   end
 end

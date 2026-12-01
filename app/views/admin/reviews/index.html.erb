@@ -17,6 +17,14 @@
               Flagged as <strong><%= review.flag_reason.humanize %></strong>
               on <%= time_tag review.flagged_at, review.flagged_at.strftime("%B %-d, %Y") %>
             </p>
+            <div class="d-flex gap-2 mt-3">
+              <%= button_to "Hide", admin_review_hiding_path(review),
+                    class: "btn btn-sm btn-danger",
+                    form: { data: { turbo_confirm: "Hide this review? It disappears from the profile and the rating. This is final." } } %>
+              <%= button_to "Restore", admin_review_restoration_path(review),
+                    class: "btn btn-sm btn-outline-secondary",
+                    form: { data: { turbo_confirm: "Restore this review? It stays public and can never be flagged again." } } %>
+            </div>
           </div>
         </article>
       <% end %>
