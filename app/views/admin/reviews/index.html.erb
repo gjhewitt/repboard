@@ -1,0 +1,35 @@
+<div class="container py-5">
+  <div class="col-lg-8 mx-auto">
+    <h1 class="fw-bold mb-1">Moderation queue</h1>
+    <p class="text-muted mb-4">Flagged reviews, oldest first. Hide or restore. Either decision is final.</p>
+
+    <% if @reviews.any? %>
+      <% @reviews.each do |review| %>
+        <article class="card mb-3 border-0 shadow-sm" id="<%= dom_id(review) %>">
+          <div class="card-body">
+            <h2 class="h5 mb-1">
+              <%= review.reviewer.display_name %> reviewed
+              <%= link_to review.reviewee.display_name, profile_path(review.reviewee.slug) %>
+            </h2>
+            <p class="mb-1" aria-label="<%= review.stars %> out of 5 stars"><%= "⭐" * review.stars %></p>
+            <p class="mb-2"><%= review.body %></p>
+            <p class="small text-muted mb-0">
+              Flagged as <strong><%= review.flag_reason.humanize %></strong>
+              on <%= time_tag review.flagged_at, review.flagged_at.strftime("%B %-d, %Y") %>
+            </p>
+            <div class="d-flex gap-2 mt-3">
+              <%= button_to "Hide", admin_review_hiding_path(review),
+                    class: "btn btn-sm btn-danger",
+                    form: { data: { turbo_confirm: "Hide this review? It disappears from the profile and the rating. This is final." } } %>
+              <%= button_to "Restore", admin_review_restoration_path(review),
+                    class: "btn btn-sm btn-outline-secondary",
+                    form: { data: { turbo_confirm: "Restore this review? It stays public and can never be flagged again." } } %>
+            </div>
+          </div>
+        </article>
+      <% end %>
+    <% else %>
+      <p class="text-muted">No flagged reviews. Nothing to decide.</p>
+    <% end %>
+  </div>
+</div>

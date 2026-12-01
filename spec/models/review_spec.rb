@@ -51,7 +51,7 @@ RSpec.describe Review, type: :model do
     end
   end
 
-    describe "flagging" do
+  describe "flagging" do
     let(:freelancer) do
       User.create!(email: "freelancer@example.com", password: "password123",
                    display_name: "Test Freelancer", reviewable: true)
@@ -121,6 +121,55 @@ RSpec.describe Review, type: :model do
     it "cannot withdraw a review that is not flagged" do
       expect(review).not_to be_withdrawable
       expect(review.withdraw_flag).to be(false)
+    end
+  end
+
+  describe "admin decisions" do
+    let(:freelancer) do
+      User.create!(email: "freelancer@example.com", password: "password123",
+                   display_name: "Test Freelancer", reviewable: true)
+    end
+    let(:client) do
+      User.create!(email: "client@example.com", password: "password123",
+                   display_name: "Test Client", reviewable: false)
+    end
+    let(:review) do
+      Review.create!(reviewer: client, reviewee: freelancer, stars: 2,
+                     body: "Late and did not communicate.")
+    end
+
+    it "hides a flagged review" do
+      review.flag("spam")
+
+      expect(review.hide).to be(true)
+      expect(review.reload).to be_hidden
+    end
+
+    it "does not hide a published review" do
+      expect(review.hide).to be(false)
+      expect(review.errors[:base]).to include("Only a flagged review can be hidden")
+      expect(review.reload).to be_published
+    end
+
+    it "restores a flagged review and it can never be flagged again" do
+      review.flag("spam")
+
+      expect(review.restore_from_flag).to be(true)
+      review.reload
+      expect(review).to be_published
+      expect(review.flagged_at).to be_present
+      expect(review).not_to be_flaggable
+      expect(review.flag("spam")).to be(false)
+    end
+
+    it "does not restore a review that is not flagged" do
+      expect(review.restore_from_flag).to be(false)
+
+      review.flag("spam")
+      review.hide
+
+      expect(review.restore_from_flag).to be(false)
+      expect(review.reload).to be_hidden
     end
   end
 end

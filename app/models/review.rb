@@ -81,6 +81,26 @@ class Review < ApplicationRecord
     update(status: :published)
   end
 
+  # Admin decisions, only on a flagged review. Both keep flagged_at,
+  # so the review can never be flagged again: the decision is final.
+  def hide
+    unless flagged?
+      errors.add(:base, "Only a flagged review can be hidden")
+      return false
+    end
+
+    update(status: :hidden)
+  end
+
+  def restore_from_flag
+    unless flagged?
+      errors.add(:base, "Only a flagged review can be restored")
+      return false
+    end
+
+    update(status: :published)
+  end
+
   private
 
   def reviewer_must_be_a_client
