@@ -2,6 +2,7 @@ class DashboardController < ApplicationController
   before_action :authenticate_user!
 
   def index
+    authorize :dashboard
     @reviews = current_user.reviews_received.includes(:reviewer).recent
 
     if params[:stars].present?
