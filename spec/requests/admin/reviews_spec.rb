@@ -117,4 +117,22 @@ RSpec.describe "Admin::Reviews", type: :request do
       expect(disputed.reload).to be_flagged
     end
   end
+
+  describe "Admin nav link" do
+    it "shows for an admin" do
+      sign_in admin
+
+      get root_path
+
+      expect(response.body).to include(admin_reviews_path)
+    end
+
+    it "is hidden from everyone else" do
+      sign_in freelancer
+
+      get root_path
+
+      expect(response.body).not_to include(admin_reviews_path)
+    end
+  end
 end
