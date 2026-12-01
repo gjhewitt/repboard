@@ -2,6 +2,7 @@ class ReviewsController < ApplicationController
   before_action :authenticate_user!, only: [ :create, :destroy ]
 
   def create
+    authorize Review
     service = CreateReview.new(**review_params.to_h.symbolize_keys, reviewer: current_user)
 
     if service.call
@@ -13,15 +14,11 @@ class ReviewsController < ApplicationController
   end
 
   def destroy
-    the_id = params.fetch(:id)
-    the_review = Review.find(the_id)
+    review = Review.find(params[:id])
+    authorize review
 
-    if the_review.reviewer_id == current_user.id
-      the_review.destroy
-      redirect_to profile_path(the_review.reviewee.slug), notice: "Review deleted."
-    else
-      redirect_to profile_path(the_review.reviewee.slug), alert: "Not authorized."
-    end
+    review.destroy
+    redirect_to profile_path(review.reviewee.slug), notice: "Review deleted."
   end
 
   private
