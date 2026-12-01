@@ -16,5 +16,10 @@ Rails.application.routes.draw do
   get "/settings" => "settings#edit", as: :settings
   patch "/settings" => "settings#update"
 
+  # Admin moderation. Admins are set from the console only.
+  namespace :admin do
+    resources :reviews, only: :index
+  end
+
   devise_for :users
 end
