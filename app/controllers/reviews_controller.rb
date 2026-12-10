@@ -8,8 +8,7 @@ class ReviewsController < ApplicationController
     if service.call
       redirect_to profile_path(service.review.reviewee.slug), notice: "Review submitted successfully."
     else
-      reviewee = User.find(review_params[:reviewee_id])
-      redirect_to profile_path(reviewee.slug), alert: service.error
+      redirect_back_or_to root_path, alert: service.error
     end
   end
 

@@ -32,6 +32,31 @@ RSpec.describe "Reviews", type: :request do
       expect { post reviews_path, params: review_params }.not_to change(Review, :count)
       expect(flash[:alert]).to eq("You're not allowed to do that.")
     end
+
+    context "when the review is rejected" do
+      before { sign_in client }
+
+      # No Referer, like a tampered request from curl: falls back to root
+      it "redirects with an alert when the reviewee doesn't exist" do
+        params = { review: review_params[:review].merge(reviewee_id: 0) }
+
+        expect { post reviews_path, params: params }.not_to change(Review, :count)
+        expect(response).to redirect_to(root_path)
+        expect(flash[:alert]).to eq("Reviewee must exist")
+      end
+
+      it "sends the reviewer back with the error when the reviewee is a client" do
+        profile = profile_url(freelancer.slug)
+        params = { review: review_params[:review].merge(reviewee_id: other_client.id) }
+
+        post reviews_path, params: params, headers: { "HTTP_REFERER" => profile }
+
+        expect(response).to redirect_to(profile)
+        follow_redirect!
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include("You can only review freelancer accounts")
+      end
+    end
   end
 
   describe "DELETE /reviews/:id" do
