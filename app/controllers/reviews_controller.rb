@@ -3,13 +3,17 @@ class ReviewsController < ApplicationController
 
   def create
     authorize Review
-    service = CreateReview.new(**review_params.to_h.symbolize_keys, reviewer: current_user)
+    service = CreateReview.new(
+      reviewer: current_user,
+      reviewee_id: review_params[:reviewee_id],
+      body: review_params[:body],
+      stars: review_params[:stars]
+    )
 
     if service.call
       redirect_to profile_path(service.review.reviewee.slug), notice: "Review submitted successfully."
     else
-      reviewee = User.find(review_params[:reviewee_id])
-      redirect_to profile_path(reviewee.slug), alert: service.error
+      redirect_back_or_to root_path, alert: service.error
     end
   end
 

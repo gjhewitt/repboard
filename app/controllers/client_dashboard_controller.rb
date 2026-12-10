@@ -3,6 +3,6 @@ class ClientDashboardController < ApplicationController
 
   def index
     authorize :client_dashboard
-    @reviews = current_user.reviews_given.order(created_at: :desc)
+    @reviews = current_user.reviews_given.includes(:reviewee).recent
   end
 end
