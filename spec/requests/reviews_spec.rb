@@ -56,6 +56,14 @@ RSpec.describe "Reviews", type: :request do
         expect(response).to have_http_status(:ok)
         expect(response.body).to include("You can only review freelancer accounts")
       end
+
+      it "redirects with an alert when reviewee_id is missing" do
+        params = { review: review_params[:review].except(:reviewee_id) }
+
+        expect { post reviews_path, params: params }.not_to change(Review, :count)
+        expect(response).to redirect_to(root_path)
+        expect(flash[:alert]).to eq("Reviewee must exist")
+      end
     end
   end
 
