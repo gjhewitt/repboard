@@ -197,14 +197,14 @@ inside Puma on Render (`SOLID_QUEUE_IN_PUMA`).
    `:development` or remove it.
 5. **Inline JS on the client dashboard.** The Share button uses an `onclick`
    clipboard handler instead of the existing `clipboard_controller.js`.
-6. **`spec/features/sample_spec.rb`** is a template placeholder. Delete it.
-7. **Delete confirm doesn't fire.** The client dashboard's Delete `button_to` uses
+6. **Delete confirm doesn't fire.** The client dashboard's Delete `button_to` uses
    `data: { confirm: }` (rails-ujs), which Turbo ignores. Use
    `form: { data: { turbo_confirm: "..." } }` like the admin queue does.
 
 ## Testing
 
-RSpec with Shoulda Matchers, Capybara + headless Chrome, WebMock. Established style:
+RSpec with Shoulda Matchers and WebMock. No browser specs yet; add Capybara and a
+driver back, at current versions, with the first system spec. Established style:
 model specs in `spec/models` (`review_spec.rb`, `user_spec.rb`) for validations,
 scopes, and model methods; request specs in `spec/requests` (`flags_spec.rb`,
 `profiles_spec.rb`, `user_registration_spec.rb`) for HTTP behavior and ownership.
