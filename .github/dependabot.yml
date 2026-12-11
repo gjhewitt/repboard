@@ -1,14 +1,14 @@
-# Keeps the tools CI depends on current, so CI doesn't fail because a tool is out of date.
+# Opens security PRs for gems and keeps GitHub Actions current.
 version: 2
 updates:
-  # bin/brakeman runs with --ensure-latest, so CI fails whenever a new
-  # Brakeman ships. Limited to Brakeman so this doesn't open a PR for every gem.
+  # Security PRs only. Dependabot applies `allow` to security updates too,
+  # so the old brakeman allow list silently dropped every security fix.
+  # 0 turns off version PRs; security PRs have their own limit.
   - package-ecosystem: "bundler"
     directory: "/"
     schedule:
       interval: "weekly"
-    allow:
-      - dependency-name: "brakeman"
+    open-pull-requests-limit: 0
 
   # Updates the GitHub Actions used in .github/workflows (checkout, setup-ruby).
   - package-ecosystem: "github-actions"
