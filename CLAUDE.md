@@ -74,7 +74,8 @@ whether it serves the product or just my curiosity:
 - Security scan: `bin/brakeman`
 - CI (`.github/workflows/ci.yml`) runs on every PR and push: Brakeman, importmap
   audit, RuboCop, and RSpec against a Postgres service. A red check is real —
-  don't merge past it. Dependabot keeps Brakeman and GitHub Actions current.
+  don't merge past it. Dependabot opens security PRs for gems and version PRs for
+  GitHub Actions. Bump Brakeman by hand: `bundle update --conservative brakeman`.
 
 ### Seed data — three tasks, two of them destructive
 
