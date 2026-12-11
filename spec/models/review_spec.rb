@@ -28,6 +28,53 @@
 require "rails_helper"
 
 RSpec.describe Review, type: :model do
+  describe "validations" do
+    let(:freelancer) do
+      User.create!(email: "freelancer@example.com", password: "password123",
+                   display_name: "Test Freelancer", reviewable: true)
+    end
+    let(:client) do
+      User.create!(email: "client@example.com", password: "password123",
+                   display_name: "Test Client", reviewable: false)
+    end
+
+    subject(:review) do
+      Review.new(reviewer: client, reviewee: freelancer, stars: 4,
+                 body: "Solid work and good communication.")
+    end
+
+    it "is valid when a client reviews a freelancer" do
+      expect(review).to be_valid
+    end
+
+    it { is_expected.to validate_presence_of(:stars) }
+
+        it { is_expected.to validate_inclusion_of(:stars).in_range(1..5) }
+    it { is_expected.to validate_presence_of(:body) }
+    it { is_expected.to validate_length_of(:body).is_at_least(10).is_at_most(1000) }
+    it do
+      is_expected.to validate_uniqueness_of(:reviewer_id)
+        .scoped_to(:reviewee_id)
+        .with_message("you have already reviewed this freelancer")
+    end
+
+    it "rejects a freelancer as the reviewer" do
+      review.reviewer = User.create!(email: "other_freelancer@example.com", password: "password123",
+                                     display_name: "Other Freelancer", reviewable: true)
+
+      expect(review).not_to be_valid
+      expect(review.errors[:base]).to include("Only clients can leave reviews")
+    end
+
+    it "rejects a client as the reviewee" do
+      review.reviewee = User.create!(email: "other_client@example.com", password: "password123",
+                                     display_name: "Other Client", reviewable: false)
+
+      expect(review).not_to be_valid
+      expect(review.errors[:base]).to include("You can only review freelancer accounts")
+    end
+  end
+
   describe ".visible" do
     let(:freelancer) do
       User.create!(email: "freelancer@example.com", password: "password123",
