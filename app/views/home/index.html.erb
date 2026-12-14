@@ -6,7 +6,9 @@
         <p class="lead mt-3">RepBoard gives freelancers a portable review profile they can share with any client - no platform lock-in. </p>
         <% unless user_signed_in? %>
           <%= link_to "Get Started Free", new_user_registration_path, class: "btn btn-lg mt-3", style: "background-color: #028090; border-color: #028090; color:white;" %>
-        <% end%>
+        <% end %>
+        <%# The demo slug never changes: Sluggable sets it on create only, and demo_data never touches it. %>
+        <%= link_to "See a demo profile", profile_path("demo-admin"), class: "btn btn-lg btn-outline-secondary mt-3 ms-2" %>
       </div>
     </div>
   </div>
@@ -64,5 +66,4 @@
       <%= link_to "Create your Profile Now", new_user_registration_path, class: "btn btn-lg mt-2", style: "background-color: #028090; border-color: #028090; color: white;" %>
     <% end %>
   </div>
-</div>
 </div>
