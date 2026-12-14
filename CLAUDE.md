@@ -79,9 +79,12 @@ whether it serves the product or just my curiosity:
 
 ### Seed data — three tasks, two of them destructive
 
-- `bin/rails demo_data` (`lib/tasks/demo_data.rake`) — **safe.** Idempotent
-  (`find_or_create_by!`), adds the demo account plus named freelancers. The only
-  task that may ever be pointed at production, and only by me.
+- `bin/rails demo_data` (`lib/tasks/demo_data.rake`) — **safe.** Idempotent. On every
+  run it enforces the public demo accounts' display name, bio, `reviewable`, and
+  `admin: false`, and resets the password only if it no longer matches the one
+  published in the bio. Creates `client@repboard.com`, 5 demo clients, and 20 fixed
+  reviews (one flagged `not_a_client` on the demo account). The only task that may
+  ever be pointed at production, and only by me.
 - `bin/rails sample_data` (`lib/tasks/sample_data.rake`) — **destructive.** Opens
   with `Review.destroy_all; Link.destroy_all; User.destroy_all`, then seeds clients,
   freelancers, reviews, and flags a few via `Review#flag`. Its production guard
@@ -188,17 +191,15 @@ inside Puma on Render (`SOLID_QUEUE_IN_PUMA`).
 
 ## Known issues — do not replicate these patterns
 
-1. **Production demo profile has no reviews.** `demo_data.rake` creates users only,
-   so the demo profile linked from the landing page is empty.
-2. **`links.user_id` is nullable in the schema** while `Link belongs_to :user`
+1. **`links.user_id` is nullable in the schema** while `Link belongs_to :user`
    requires it. Add `null: false` to match the model.
-3. **`settings_controller` permits `_destroy`** and `User` sets `allow_destroy: true`,
+2. **`settings_controller` permits `_destroy`** and `User` sets `allow_destroy: true`,
    but no view renders a destroy checkbox. Dead config.
-4. **`appdev_support` is a top-level gem**, so it loads in production. Move it to
+3. **`appdev_support` is a top-level gem**, so it loads in production. Move it to
    `:development` or remove it.
-5. **Inline JS on the client dashboard.** The Share button uses an `onclick`
+4. **Inline JS on the client dashboard.** The Share button uses an `onclick`
    clipboard handler instead of the existing `clipboard_controller.js`.
-6. **Delete confirm doesn't fire.** The client dashboard's Delete `button_to` uses
+5. **Delete confirm doesn't fire.** The client dashboard's Delete `button_to` uses
    `data: { confirm: }` (rails-ujs), which Turbo ignores. Use
    `form: { data: { turbo_confirm: "..." } }` like the admin queue does.
 
@@ -209,6 +210,9 @@ driver back, at current versions, with the first system spec. Established style:
 model specs in `spec/models` (`review_spec.rb`, `user_spec.rb`) for validations,
 scopes, and model methods; request specs in `spec/requests` (`flags_spec.rb`,
 `profiles_spec.rb`, `user_registration_spec.rb`) for HTTP behavior and ownership.
+Rake task specs live in `spec/tasks` (`demo_data_spec.rb`): `require "rake"`, load
+tasks once in `before(:all)`, and call `reenable` before every `invoke` — Rake runs a
+task only once per process otherwise.
 Follow those files for new specs. Every PR that changes behavior adds or updates
 specs — I write them; you list the cases and review.
 
