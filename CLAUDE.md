@@ -82,8 +82,9 @@ whether it serves the product or just my curiosity:
 - `bin/rails demo_data` (`lib/tasks/demo_data.rake`) — **safe.** Idempotent. On every
   run it enforces the public demo accounts' display name, bio, `reviewable`, and
   `admin: false`, and resets the password only if it no longer matches the one
-  published in the bio. Creates `client@repboard.com`, 5 demo clients, and 20 fixed
-  reviews (one flagged `not_a_client` on the demo account). The only task that may
+    published in the bio. Creates `client@repboard.com`, 5 demo clients, and 20 fixed
+  reviews whose stars and text it also enforces (one flagged `not_a_client` on the
+  demo account). The only task that may
   ever be pointed at production, and only by me.
 - `bin/rails sample_data` (`lib/tasks/sample_data.rake`) — **destructive.** Opens
   with `Review.destroy_all; Link.destroy_all; User.destroy_all`, then seeds clients,

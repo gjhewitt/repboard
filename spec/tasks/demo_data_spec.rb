@@ -80,4 +80,23 @@ RSpec.describe "demo_data rake task" do
     expect { run_task }.to output(/can't be flagged again/).to_stdout
     expect(demo.reviews_received.flagged.count).to eq(0)
   end
+
+    it "puts drifted demo review text back on a re-run without moving its date" do
+    expect { run_task }.to output(/Demo data ready/).to_stdout
+
+    review = Review.find_by!(
+      reviewer: User.find_by!(email: "client@repboard.com"),
+      reviewee: User.find_by!(email: "demo.freelancer.1@repboard.com")
+    )
+    original_body = review.body
+    original_date = review.created_at
+    review.update_columns(body: "Great packaging concepts from the old seed data.", stars: 1)
+
+    expect { run_task }.to output(/Demo data ready/).to_stdout
+
+    review.reload
+    expect(review.body).to eq(original_body)
+    expect(review.stars).to eq(4)
+    expect(review.created_at).to eq(original_date)
+  end
 end

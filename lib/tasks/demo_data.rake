@@ -26,11 +26,11 @@ task({ demo_data: :environment }) do
     { email: "demo.client.5@repboard.com", name: "Grace Liu",     bio: "Product manager at a seed-stage fintech startup." }
   ]
 
-  # Created once (stars and body are not enforced on re-runs).
-  # Demo account: 5 reviews, stars 5/5/4/4/2, average 4.0. The 2-star is the disputed one.
+  # Demo reviews are the task's content, like bios: stars and body are enforced on every run.
+  # created_at is set once. Demo account: 5 reviews, stars 5/5/4/4/2, average 4.0.
   # Freelancer numbers match the existing demo.freelancer.N emails.
   reviews = [
-    # --- demo@repboard.com (Jordan Ellis) ---
+    # --- demo@repboard.com (Jordan Ellis) --- unchanged
     { reviewer: "demo.client.2@repboard.com", reviewee: "demo@repboard.com", stars: 5,
       body: "Jordan built our booking MVP in six weeks and walked me through every pull request so I understood what I was paying for. Two months after launch we have had zero downtime." },
     { reviewer: "demo.client.5@repboard.com", reviewee: "demo@repboard.com", stars: 5,
@@ -42,13 +42,13 @@ task({ demo_data: :environment }) do
     { reviewer: "demo.client.3@repboard.com", reviewee: "demo@repboard.com", stars: 2, flag: :not_a_client,
       body: "Asked for a quote on a landing page and didn't hear back for four days. We went with another developer." },
 
-    # --- demo.freelancer.1 (Maya Okonkwo, packaging designer) ---
+    # --- demo.freelancer.1 (Maya Okonkwo, frontend) ---
     { reviewer: "demo.client.1@repboard.com", reviewee: "demo.freelancer.1@repboard.com", stars: 5,
-      body: "Maya redesigned our coffee bags and wholesale orders went up the next quarter. She sent three directions and refined the one we picked without any fuss." },
+      body: "Maya rebuilt our wholesale ordering page so it works on a phone. Orders from cafes went up the next quarter, and she fixed every accessibility issue our audit found." },
     { reviewer: "client@repboard.com", reviewee: "demo.freelancer.1@repboard.com", stars: 4,
-      body: "Great packaging concepts. The final files needed one round of fixes for the printer, which she turned around the same day." },
+      body: "Clean, fast frontend work. A couple of layout bugs showed up in Safari after launch, which she fixed the same day." },
 
-    # --- demo.freelancer.2 (Dev Ramachandran, full-stack developer) ---
+    # --- demo.freelancer.2 (Dev Ramachandran, full-stack Rails) --- unchanged
     { reviewer: "demo.client.2@repboard.com", reviewee: "demo.freelancer.2@repboard.com", stars: 5,
       body: "Dev set up our Postgres backups and CI in a week. Calm, fast, and he left a README my co-founder could actually follow." },
     { reviewer: "demo.client.5@repboard.com", reviewee: "demo.freelancer.2@repboard.com", stars: 4,
@@ -56,48 +56,48 @@ task({ demo_data: :environment }) do
     { reviewer: "client@repboard.com", reviewee: "demo.freelancer.2@repboard.com", stars: 5,
       body: "Dev took over a half-finished Rails app and had it deployed by Friday. He explained every change in plain English." },
 
-    # --- demo.freelancer.3 (Priya Latham, technical writer) ---
+    # --- demo.freelancer.3 (Priya Latham, backend/APIs) ---
     { reviewer: "demo.client.5@repboard.com", reviewee: "demo.freelancer.3@repboard.com", stars: 5,
-      body: "Priya rewrote our API docs and support tickets about authentication dropped noticeably. She tested every code example herself." },
+      body: "Priya built the partner API for our payments product and wrote docs good enough that two partners integrated without a single call with us." },
 
-    # --- demo.freelancer.4 (Marcus Bell, video editor) ---
+    # --- demo.freelancer.4 (Marcus Bell, mobile) ---
     { reviewer: "demo.client.4@repboard.com", reviewee: "demo.freelancer.4@repboard.com", stars: 4,
-      body: "Marcus cut ten short videos from one afternoon of shop footage. Good pacing and captions. Turnaround was a bit slower than promised." },
+      body: "Marcus shipped our parts-lookup app on iOS and Android from one codebase. Solid work, though App Store review took a week longer than he estimated." },
     { reviewer: "demo.client.3@repboard.com", reviewee: "demo.freelancer.4@repboard.com", stars: 3,
-      body: "The edits were fine, but we needed more revision rounds than expected to match our brand guidelines." },
+      body: "The app works, but we went through more rounds than expected to match our brand guidelines, and a few screens still feel slow." },
 
-    # --- demo.freelancer.5 (Sofia Reyes, SEO) ---
+    # --- demo.freelancer.5 (Sofia Reyes, Shopify) ---
     { reviewer: "demo.client.4@repboard.com", reviewee: "demo.freelancer.5@repboard.com", stars: 5,
-      body: "Sofia found that half our product pages were blocked from search. Organic traffic was up within two months. Practical advice, no jargon." },
+      body: "Sofia cut our Shopify store's load time in half and found a checkout bug that had been costing us orders. Practical advice, no jargon." },
     { reviewer: "demo.client.1@repboard.com", reviewee: "demo.freelancer.5@repboard.com", stars: 4,
-      body: "Clear keyword plan and a monthly report we actually read. Results took a while, which she was upfront about from the start." },
+      body: "Built a custom subscription feature into our Shopify theme. It works well. It took a few weeks longer than planned, which she was upfront about." },
 
-    # --- demo.freelancer.6 (Tomás Vidal, photographer) ---
+    # --- demo.freelancer.6 (Tomás Vidal, WordPress) ---
     { reviewer: "demo.client.1@repboard.com", reviewee: "demo.freelancer.6@repboard.com", stars: 5,
-      body: "Tomás shot our new product line in one day and those photos still carry our website. Easy to work with and on time." },
+      body: "Tomás moved our old WordPress site to a faster setup over one weekend with no downtime. Easy to work with and on time." },
 
-    # --- demo.freelancer.7 (Hannah Weiss, illustrator) ---
+    # --- demo.freelancer.7 (Hannah Weiss, Python automation) ---
     { reviewer: "demo.client.3@repboard.com", reviewee: "demo.freelancer.7@repboard.com", stars: 5,
-      body: "Hannah illustrated our annual report and members kept bringing it up. She hit every deadline." },
+      body: "Hannah automated our monthly member report. What took two people three days is now a script that runs overnight." },
     { reviewer: "client@repboard.com", reviewee: "demo.freelancer.7@repboard.com", stars: 4,
-      body: "Lovely style and quick sketches. The final art came in two days after the date we agreed on." },
+      body: "Useful Python scripts that connected our CRM to our spreadsheets. The final handoff came two days after the date we agreed on." },
 
-    # --- demo.freelancer.8 (Ken Arai, bookkeeper) ---
+    # --- demo.freelancer.8 (Ken Arai, DevOps) ---
     { reviewer: "demo.client.2@repboard.com", reviewee: "demo.freelancer.8@repboard.com", stars: 5,
-      body: "Ken cleaned up a year of messy books in three weeks and set up a monthly close I don't have to think about." },
+      body: "Ken moved us off a fragile hosting setup onto AWS with real CI and backups, and documented all of it. I sleep better." },
     { reviewer: "demo.client.5@repboard.com", reviewee: "demo.freelancer.8@repboard.com", stars: 3,
-      body: "Accurate work, but replies sometimes took a few days during month-end." }
+      body: "Careful infrastructure work, but replies sometimes took a few days during our launch week." }
   ]
 
   freelancers = [
-    { name: "Maya Okonkwo",    bio: "Brand and packaging designer. Six years with independent food and beverage brands." },
+    { name: "Maya Okonkwo",     bio: "Frontend developer. Hotwire and React interfaces that work on a phone and pass an accessibility audit." },
     { name: "Dev Ramachandran", bio: "Full-stack developer. Rails and Postgres for early-stage startups, usually the first engineer in." },
-    { name: "Priya Latham",    bio: "Technical writer. API documentation and developer guides for B2B software teams." },
-    { name: "Marcus Bell",     bio: "Video editor. Short-form social cuts and documentary-style founder interviews." },
-    { name: "Sofia Reyes",     bio: "SEO and content strategy. I help small e-commerce shops stop paying for traffic they could earn." },
-    { name: "Tomás Vidal",     bio: "Commercial photographer. Product and interiors, based in Chicago, available for travel." },
-    { name: "Hannah Weiss",    bio: "Illustrator. Editorial work for magazines and the occasional children's book." },
-    { name: "Ken Arai",        bio: "Fractional bookkeeper. Monthly close and cleanup for agencies and solo consultants." }
+    { name: "Priya Latham",     bio: "Backend developer. APIs for B2B software teams, with docs your partners can actually integrate from." },
+    { name: "Marcus Bell",      bio: "Mobile developer. iOS and Android apps from one React Native codebase for small businesses." },
+    { name: "Sofia Reyes",      bio: "Shopify developer. Custom themes, store speed fixes, and apps for small e-commerce shops." },
+    { name: "Tomás Vidal",      bio: "WordPress developer in Chicago. Migrations, speed fixes, and sites your team can update without calling me." },
+    { name: "Hannah Weiss",     bio: "Python developer. Scripts and small tools that automate the reports and data entry eating your team's week." },
+    { name: "Ken Arai",         bio: "DevOps freelancer. Hosting moves, CI/CD, and backups for small teams without an ops person." }
   ]
 
   upsert_user = ->(email:, password: nil, **attrs) do
@@ -151,15 +151,14 @@ task({ demo_data: :environment }) do
   end
 
   reviews.each_with_index do |r, i|
-    review = Review.find_or_create_by!(
+    review = Review.find_or_initialize_by(
       reviewer: users.fetch(r[:reviewer]),
       reviewee: users.fetch(r[:reviewee])
-    ) do |new_review|
-      new_review.stars = r[:stars]
-      new_review.body = r[:body]
-      # Spread over the last 6 months so the profile and dashboard chart look lived-in.
-      new_review.created_at = (i % 6 + 1).months.ago
-    end
+    )
+    # Spread over the last 6 months so the profile and dashboard chart look lived-in. Set once.
+    review.created_at = (i % 6 + 1).months.ago if review.new_record?
+    review.assign_attributes(stars: r[:stars], body: r[:body])
+    review.save!
 
     next unless r[:flag]
 

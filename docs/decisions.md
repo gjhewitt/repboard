@@ -25,3 +25,28 @@ writes nothing. The slug stays because shared links depend on it.
 it creates a row, which is how my demo account drifted. Now the task owns the
 public fields and resets them every run, but it leaves the slug alone so shared
 links keep working."
+
+
+## Demo reviews: enforce stars and text on every run (2026-12-15)
+
+**Decision:** The task now sets `stars` and `body` on its 20 demo reviews every
+run, the same way it handles bios. `created_at` is still set only on create.
+This reverses one line of the 2026-12-14 entry.
+
+**Alternatives considered:**
+- *Keep reviews create-only and delete the old demo reviews in production, then
+  re-run.* That's a destructive step on production, and the flagged review would
+  come back with a new ID and a fresh flag.
+- *Change only the freelancer bios.* Production would keep the old reviews, so a
+  "Rails developer" profile would show a review about coffee bag packaging.
+
+**Why:** I rewrote the 8 demo freelancers as developers to match my target user.
+The demo reviews are seed content the task owns, not a real client's words, so
+they should stay in sync like bios do. The task only touches its own 20
+reviewer–reviewee pairs, never a real user's review. One normal run updates
+production in place.
+
+**How I'd say it in an interview:** "At first I kept review text create-only.
+When I changed the demo freelancers, that meant production would show stale
+reviews. Since those reviews are demo content and not real feedback, I made the
+task enforce them too. It's the same find-or-initialize pattern I use for users."
