@@ -44,9 +44,16 @@
                 </div>
               <% end %>
 
-              <div class="d-grid mt-4">
-                <%= f.submit "Save Profile", class: "btn btn-lg", style: "background-color: #028090; border-color: #028090; color: white;" %>
-              </div>
+              <% if policy(@user).update? %>
+                <div class="d-grid mt-4">
+                  <%= f.submit "Save Profile", class: "btn btn-lg", style: "background-color: #028090; border-color: #028090; color: white;" %>
+                </div>
+              <% else %>
+                <div class="alert alert-info mt-4 mb-0">
+                  This is a public demo account, so its settings are read-only.
+                  Sign out and sign up to build your own profile.
+                </div>
+              <% end %>
 
             <% end %>
           </div>
