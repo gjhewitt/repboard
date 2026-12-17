@@ -50,3 +50,29 @@ production in place.
 When I changed the demo freelancers, that meant production would show stale
 reviews. Since those reviews are demo content and not real feedback, I made the
 task enforce them too. It's the same find-or-initialize pattern I use for users."
+
+
+## Lock the public demo accounts with a policy, not the model (2026-12-16)
+
+**Decision:** `User#demo?` (by email) marks the two public demo logins. `UserPolicy`
+stops anyone signed in as one from changing its email, password or settings, or
+deleting it. The settings controller and a subclass of Devise's registrations
+controller call `authorize`; the views ask the same policy to hide the buttons.
+
+**Alternatives considered:**
+- *A rule in the model* (e.g. a demo account's password can't change). That would
+  also block my own `demo_data` task, which has to reset these fields.
+- *A `demo` boolean column.* Needs a migration, and it's one more value that could
+  drift. Once email changes are blocked, the email can't change, so it's a stable ID.
+- *Only block password and delete.* Leaves avatar and link defacement open on the
+  profile my landing page links to.
+
+**Why:** The danger is a visitor acting through the app, so the rule belongs where
+the app decides who may act. Changing the demo email was the worst case: the task
+would create a new demo account while the visitor kept the old one, including the
+`demo-admin` slug my landing page links to.
+
+**How I'd say it in an interview:** "The demo login is public, so I locked it with
+a Pundit policy: you can only change your own account, and never a demo one. I put
+it in the policy, not the model, because my seed task still needs to reset those
+accounts."

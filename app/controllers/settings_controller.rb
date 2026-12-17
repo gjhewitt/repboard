@@ -1,6 +1,6 @@
 class SettingsController < ApplicationController
   before_action :authenticate_user!
-  skip_after_action :verify_authorized, only: [ :edit, :update ] # Only ever edits current_user
+  skip_after_action :verify_authorized, only: :edit # Shows current_user's own settings; the view asks UserPolicy whether to offer Save
 
   def edit
     @user = current_user
@@ -9,6 +9,7 @@ class SettingsController < ApplicationController
 
   def update
     @user = current_user
+    authorize @user
     if @user.update(settings_params)
       redirect_to "/settings", notice: "Profile updated!"
     else
