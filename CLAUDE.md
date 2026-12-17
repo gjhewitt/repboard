@@ -130,6 +130,11 @@ an account is a freelancer (receives reviews) or a client (leaves reviews). A se
 `admin` boolean (default false, not null) marks moderators. Admins are set from the
 console only: `admin` is never in permitted params, and the public demo accounts
 (`demo@repboard.com`, `client@repboard.com`) must never be admins.
+The demo accounts are also read-only to visitors: `User#demo?` (`User::DEMO_EMAILS`)
+marks them, and `UserPolicy` blocks changing their email, password or settings and
+deleting them. `SettingsController#update` and `Users::RegistrationsController`
+(a Devise subclass, wired in `devise_for`) call `authorize`; the views ask the same
+policy. `demo_data` still resets them, since it doesn't go through the policy.
 
 **Validation vs. authorization.** Rules about what a valid record is, or what state
 change is allowed, live in the model (`Review` validates reviewer/reviewee roles;
