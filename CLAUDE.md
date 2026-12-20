@@ -135,6 +135,8 @@ marks them, and `UserPolicy` blocks changing their email, password or settings a
 deleting them. `SettingsController#update` and `Users::RegistrationsController`
 (a Devise subclass, wired in `devise_for`) call `authorize`; the views ask the same
 policy. `demo_data` still resets them, since it doesn't go through the policy.
+The demo client may only review demo freelancers (`User#demo_freelancer?`,
+checked in `ReviewPolicy#create?`), so it can't post on a real user's profile.
 
 **Validation vs. authorization.** Rules about what a valid record is, or what state
 change is allowed, live in the model (`Review` validates reviewer/reviewee roles;
