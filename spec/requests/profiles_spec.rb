@@ -40,5 +40,16 @@ RSpec.describe "Profiles", type: :request do
       expect(response).to have_http_status(:ok)
       expect(response.body).not_to include("Hidden review that should not show.")
     end
+
+    it "shows the demo client a notice instead of the review form on a real profile" do
+      demo_client = User.create!(email: "client@repboard.com", password: "password123",
+                                 display_name: "Casey Morgan", reviewable: false)
+      sign_in demo_client
+
+      get profile_path(freelancer.slug)
+
+      expect(response.body).to include("The demo client can only review demo freelancers.")
+      expect(response.body).not_to include("Leave a Review")
+    end
   end
 end

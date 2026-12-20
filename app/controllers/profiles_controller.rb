@@ -8,7 +8,7 @@ class ProfilesController < ApplicationController
       redirect_to root_path, alert: "Profile not found."
     else
       @reviews = @freelancer.public_reviews.includes(:reviewer).recent
-      @new_review = Review.new
+      @new_review = Review.new(reviewee: @freelancer)
     end
   end
 end

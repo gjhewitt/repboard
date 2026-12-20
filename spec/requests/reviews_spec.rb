@@ -33,6 +33,30 @@ RSpec.describe "Reviews", type: :request do
       expect(flash[:alert]).to eq("You're not allowed to do that.")
     end
 
+    context "as the public demo client" do
+      let(:demo_client) do
+        User.create!(email: "client@repboard.com", password: "password123",
+                     display_name: "Casey Morgan", reviewable: false)
+      end
+      let(:demo_freelancer) do
+        User.create!(email: "demo.freelancer.1@repboard.com", password: "password123",
+                     display_name: "Maya Okonkwo", reviewable: true)
+      end
+
+      before { sign_in demo_client }
+
+      it "refuses a review of a real freelancer" do
+        expect { post reviews_path, params: review_params }.not_to change(Review, :count)
+        expect(flash[:alert]).to eq("You're not allowed to do that.")
+      end
+
+      it "still lets it review a demo freelancer" do
+        params = { review: { reviewee_id: demo_freelancer.id, stars: 5, body: "Clean frontend work, on time." } }
+
+        expect { post reviews_path, params: params }.to change(Review, :count).by(1)
+      end
+    end
+
     context "when the review is rejected" do
       before { sign_in client }
 
