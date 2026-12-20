@@ -14,6 +14,19 @@ RSpec.describe ReviewPolicy, type: :policy do
     it "does not let a freelancer write a review" do
       expect(described_class).not_to permit(freelancer, Review)
     end
+
+    context "as the public demo client" do
+      let(:demo_client) { User.new(id: 4, email: "client@repboard.com", reviewable: false) }
+      let(:demo_freelancer) { User.new(id: 5, email: "demo.freelancer.1@repboard.com", reviewable: true) }
+
+      it "lets it review a demo freelancer" do
+        expect(described_class).to permit(demo_client, Review.new(reviewee: demo_freelancer))
+      end
+
+      it "does not let it review a real freelancer" do
+        expect(described_class).not_to permit(demo_client, Review.new(reviewee: freelancer))
+      end
+    end
   end
 
   permissions :destroy? do
