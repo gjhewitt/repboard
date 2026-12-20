@@ -56,6 +56,11 @@ class User < ApplicationRecord
     DEMO_EMAILS.include?(email)
   end
 
+  # demo@repboard.com plus the demo.freelancer.N accounts that demo_data creates.
+  def demo_freelancer?
+    reviewable? && (email == "demo@repboard.com" || email.match?(/\Ademo\.freelancer\.\d+@repboard\.com\z/))
+  end
+
   def average_rating
     public_reviews.average(:stars)&.round(1)
   end

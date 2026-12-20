@@ -2,7 +2,7 @@ class ReviewsController < ApplicationController
   before_action :authenticate_user!, only: [ :create, :destroy ]
 
   def create
-    authorize Review
+    authorize Review.new(reviewee_id: review_params[:reviewee_id])
     service = CreateReview.new(
       reviewer: current_user,
       reviewee_id: review_params[:reviewee_id],
