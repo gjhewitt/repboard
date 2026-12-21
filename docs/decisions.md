@@ -126,3 +126,31 @@ before my blog post went out.
 shared links depend on it. Then I found it only matched in production. On a fresh
 database it came from the display name. Now the seed task owns the slug, and the
 task and the landing page read the same constant."
+
+
+## Enforce required associations in the database too (2026-12-21)
+
+**Decision:** `links.user_id` is now `NOT NULL`, to match `Link belongs_to :user`.
+The model validation stays.
+
+**Alternatives considered:**
+- *Keep only the model validation.* That's what we had. It only runs when the
+  app saves a record the normal way. `update_column`, `insert_all`, raw SQL or
+  a future bug can skip it.
+- *Make the association `optional: true` and rely on the database.* A person
+  would get a 500 error instead of "User must exist".
+- *Add it in steps (a `NOT VALID` check constraint, validated later).* That's
+  how you avoid locking a big table. Production has no links yet, so the
+  one-step migration is instant.
+
+**Why:** A link with no user can't show up anywhere, so it should never exist.
+The validation gives people a clear error. The constraint covers every other
+way data gets written. Render runs migrations during the build, so I checked
+production for null user_ids before merging.
+
+**How I'd say it in an interview:** "The validation is for people. It gives
+them a readable error. The constraint is for code that skips validations, like
+update_column or insert_all. Before adding it I checked production, because
+Render migrates on deploy. There were no links yet, so nothing to scan. On a
+big table, SET NOT NULL locks the table while it checks every row, so I'd add
+a check constraint as NOT VALID first and validate it separately."
