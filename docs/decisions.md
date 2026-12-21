@@ -76,3 +76,25 @@ would create a new demo account while the visitor kept the old one, including th
 a Pundit policy: you can only change your own account, and never a demo one. I put
 it in the policy, not the model, because my seed task still needs to reset those
 accounts."
+
+
+## Label demo profiles in the view, not the bio (2026-12-21)
+
+**Decision:** A profile shows a "Demo profile" note under the name when
+`User#demo_freelancer?` is true. The note lives in `profiles/show`, not in the
+demo bios.
+
+**Alternatives considered:**
+- *Add "demo" to each bio in `demo_data`.* No app code, but the bio is the
+  freelancer's own words, and grey bio text is easy to miss.
+- *A "Demo" badge by the name.* Too short to say the reviews are sample
+  content, and badges already mean review status here ("Disputed").
+
+**Why:** My demo profiles looked like real freelancers with real client
+reviews, and I don't want fake social proof on a live product.
+`demo_freelancer?` already decides which profiles the demo client may review,
+so using the same method means the label and that rule can't disagree.
+
+**How I'd say it in an interview:** "My demo profiles looked like real
+freelancers with real reviews. The model already knew which accounts were
+demos, so the view just asks it and shows a plain note under the name."

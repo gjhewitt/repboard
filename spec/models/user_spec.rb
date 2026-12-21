@@ -60,4 +60,34 @@ RSpec.describe User, type: :model do
       expect(freelancer.average_rating).to eq(3.0)
     end
   end
+
+  describe "#demo_freelancer?" do
+    def user_with(email, reviewable: true)
+      User.new(email: email, reviewable: reviewable)
+    end
+
+    it "is true for the public demo account" do
+      expect(user_with("demo@repboard.com")).to be_demo_freelancer
+    end
+
+    it "is true for a demo.freelancer.N account" do
+      expect(user_with("demo.freelancer.3@repboard.com")).to be_demo_freelancer
+    end
+
+    it "is false when the number is not a digit" do
+      expect(user_with("demo.freelancer.x@repboard.com")).not_to be_demo_freelancer
+    end
+
+    it "is false when something comes before demo" do
+      expect(user_with("notdemo.freelancer.1@repboard.com")).not_to be_demo_freelancer
+    end
+
+    it "is false when something comes after the domain" do
+      expect(user_with("demo.freelancer.1@repboard.com.evil.com")).not_to be_demo_freelancer
+    end
+
+    it "is false for a client with a demo email" do
+      expect(user_with("demo.freelancer.2@repboard.com", reviewable: false)).not_to be_demo_freelancer
+    end
+  end
 end
