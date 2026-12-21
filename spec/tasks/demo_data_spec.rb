@@ -34,6 +34,7 @@ RSpec.describe "demo_data rake task" do
     demo = User.find_by!(email: "demo@repboard.com")
     expect(demo.public_reviews.count).to eq(5)
     expect(demo.average_rating).to eq(4.0)
+    expect(demo.slug).to eq(User::DEMO_PROFILE_SLUG)
   end
 
   it "never leaves a demo account as an admin" do
@@ -45,7 +46,7 @@ RSpec.describe "demo_data rake task" do
     expect(User.where(admin: true)).to be_empty
   end
 
-  it "brings a drifted demo account back in line without changing its slug" do
+  it "brings a drifted demo account back in line, including its slug" do
     demo = User.create!(email: "demo@repboard.com", password: "password123",
                         display_name: "Demo Admin", bio: "Old bio", reviewable: false)
     demo.update!(display_name: "Demo Account")
@@ -55,7 +56,7 @@ RSpec.describe "demo_data rake task" do
     demo.reload
     expect(demo.display_name).to eq("Jordan Ellis")
     expect(demo.reviewable).to be(true)
-    expect(demo.slug).to eq("demo-admin")
+    expect(demo.slug).to eq(User::DEMO_PROFILE_SLUG)
     expect(demo.bio).to include("RepBoardDemo2026")
     expect(demo.valid_password?("RepBoardDemo2026")).to be(true)
   end
@@ -81,7 +82,7 @@ RSpec.describe "demo_data rake task" do
     expect(demo.reviews_received.flagged.count).to eq(0)
   end
 
-    it "puts drifted demo review text back on a re-run without moving its date" do
+  it "puts drifted demo review text back on a re-run without moving its date" do
     expect { run_task }.to output(/Demo data ready/).to_stdout
 
     review = Review.find_by!(

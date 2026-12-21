@@ -51,6 +51,7 @@ class User < ApplicationRecord
   # Public demo logins. Their passwords are published, so UserPolicy stops them
   # from changing or deleting their own account. demo_data still resets them.
   DEMO_EMAILS = %w[demo@repboard.com client@repboard.com].freeze
+  DEMO_PROFILE_SLUG = "demo".freeze
 
   def demo?
     DEMO_EMAILS.include?(email)

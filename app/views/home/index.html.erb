@@ -7,8 +7,8 @@
         <% unless user_signed_in? %>
           <%= link_to "Get Started Free", new_user_registration_path, class: "btn btn-lg mt-3", style: "background-color: #028090; border-color: #028090; color:white;" %>
         <% end %>
-        <%# The demo slug never changes: Sluggable sets it on create only, and demo_data never touches it. %>
-        <%= link_to "See a demo profile", profile_path("demo-admin"), class: "btn btn-lg btn-outline-secondary mt-3 ms-2" %>
+        <%# demo_data sets this slug on every run. The link and the task share one constant. %>
+        <%= link_to "See a demo profile", profile_path(User::DEMO_PROFILE_SLUG), class: "btn btn-lg btn-outline-secondary mt-3 ms-2" %>
       </div>
     </div>
   </div>

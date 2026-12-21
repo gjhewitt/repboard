@@ -81,11 +81,12 @@ whether it serves the product or just my curiosity:
 
 - `bin/rails demo_data` (`lib/tasks/demo_data.rake`) — **safe.** Idempotent. On every
   run it enforces the public demo accounts' display name, bio, `reviewable`, and
-  `admin: false`, and resets the password only if it no longer matches the one
-    published in the bio. Creates `client@repboard.com`, 5 demo clients, and 20 fixed
-  reviews whose stars and text it also enforces (one flagged `not_a_client` on the
-  demo account). The only task that may
-  ever be pointed at production, and only by me.
+  `admin: false`, sets the demo account's slug to `User::DEMO_PROFILE_SLUG`
+  (`/profile/demo`, which the landing page links to), and resets the password only
+  if it no longer matches the one published in the bio. Creates `client@repboard.com`,
+  5 demo clients, 8 demo freelancers (`demo.freelancer.N@`), and 20 fixed reviews
+  whose stars and text it also enforces (one flagged `not_a_client` on the demo
+  account). The only task that may ever be pointed at production, and only by me.
 - `bin/rails sample_data` (`lib/tasks/sample_data.rake`) — **destructive.** Opens
   with `Review.destroy_all; Link.destroy_all; User.destroy_all`, then seeds clients,
   freelancers, reviews, and flags a few via `Review#flag`. Its production guard
@@ -154,8 +155,9 @@ than growing controller actions. Single-record state changes belong on the model
 instead (see `Review#flag`).
 
 **Slugs via a concern.** `Sluggable` generates a unique `parameterize`d slug from
-`display_name` on create only, so renaming keeps shared profile links stable.
-Profiles live at `/profile/:slug` and only resolve for `User.freelancers`.
+`display_name` on create only, and only when no slug was given, so renaming keeps
+shared profile links stable. Profiles live at `/profile/:slug` and only resolve
+for `User.freelancers`. The demo account's slug is set by `demo_data`.
 
 **Review moderation: flagging is a request, not a verdict.**
 - `Review#status` is `published` / `flagged` / `hidden`.

@@ -8,7 +8,7 @@ module Sluggable
   private
 
   def generate_slug
-    return if display_name.blank?
+    return if slug.present? || display_name.blank?
     base_slug = display_name.parameterize
     self.slug = base_slug
     counter = 1

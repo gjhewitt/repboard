@@ -5,6 +5,7 @@ task({ demo_data: :environment }) do
   demo_account = {
     email: "demo@repboard.com",
     display_name: "Jordan Ellis",
+    slug: User::DEMO_PROFILE_SLUG,
     bio: "Freelance Rails developer. I build MVPs for non-technical founders and clean up " \
          "Rails apps nobody wants to touch. Demo account - log in with demo@repboard.com / " \
          "#{demo_password} to explore the dashboard."
