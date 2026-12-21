@@ -6,7 +6,7 @@ RSpec.describe "Home", type: :request do
       get root_path
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include('href="/profile/demo-admin"')
+      expect(response.body).to include('href="/profile/demo"')
     end
 
     it "still links to the demo profile when signed in" do
@@ -16,7 +16,7 @@ RSpec.describe "Home", type: :request do
 
       get root_path
 
-      expect(response.body).to include('href="/profile/demo-admin"')
+      expect(response.body).to include('href="/profile/demo"')
     end
   end
 end

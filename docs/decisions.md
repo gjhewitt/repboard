@@ -98,3 +98,31 @@ so using the same method means the label and that rule can't disagree.
 **How I'd say it in an interview:** "My demo profiles looked like real
 freelancers with real reviews. The model already knew which accounts were
 demos, so the view just asks it and shows a plain note under the name."
+
+
+## The demo account's slug is `demo`, set by `demo_data` (2026-12-21)
+
+**Decision:** `demo_data` sets the demo account's slug to `User::DEMO_PROFILE_SLUG`
+("demo") on every run, and the landing page links with the same constant.
+`Sluggable` now skips generating a slug when one is already set. This reverses
+the "slug is never touched" line of the 2026-12-14 entry.
+
+**Alternatives considered:**
+- *Keep `demo-admin`.* No production change, but the URL says "admin" on an
+  account I made sure can never be an admin.
+- *`jordan-ellis`.* Matches how real profile URLs look, but it's one more thing
+  that looks real, and it's tied to the demo persona's name.
+- *Look up the slug by email on the landing page.* An extra query on every visit
+  and a "no demo account" branch, and the task would still need to set the slug.
+
+**Why:** The slug was never stable. It came from whatever name the account had
+when it was created. Production had `demo-admin`, but on a fresh database the
+account got `jordan-ellis`, so my landing button went to "Profile not found"
+everywhere except production. No spec caught it, because the home spec only
+checked the href. The only link was my own landing page, and I renamed it
+before my blog post went out.
+
+**How I'd say it in an interview:** "I'd said the demo slug never changes because
+shared links depend on it. Then I found it only matched in production. On a fresh
+database it came from the display name. Now the seed task owns the slug, and the
+task and the landing page read the same constant."

@@ -26,4 +26,11 @@ RSpec.describe Sluggable, type: :model do
 
     expect(user.reload.slug).to eq("jane-doe")
   end
+
+  it "keeps a slug that was given on create" do
+    user = User.create!(email: "jane@example.com", password: "password123",
+                        display_name: "Jane Doe", slug: "custom-slug")
+
+    expect(user.slug).to eq("custom-slug")
+  end
 end
