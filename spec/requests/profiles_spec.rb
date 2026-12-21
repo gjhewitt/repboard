@@ -51,5 +51,31 @@ RSpec.describe "Profiles", type: :request do
       expect(response.body).to include("The demo client can only review demo freelancers.")
       expect(response.body).not_to include("Leave a Review")
     end
+
+    it "labels a demo freelancer's profile as a demo" do
+      demo_freelancer = User.create!(email: "demo.freelancer.1@repboard.com", password: "password123",
+                                     display_name: "Maya Okonkwo", reviewable: true)
+
+      get profile_path(demo_freelancer.slug)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("not real client feedback")
+    end
+
+    it "labels the public demo account's profile as a demo" do
+      demo_account = User.create!(email: "demo@repboard.com", password: "password123",
+                                  display_name: "Jordan Ellis", reviewable: true)
+
+      get profile_path(demo_account.slug)
+
+      expect(response.body).to include("not real client feedback")
+    end
+
+    it "does not label a real freelancer's profile as a demo" do
+      get profile_path(freelancer.slug)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).not_to include("not real client feedback")
+    end
   end
 end

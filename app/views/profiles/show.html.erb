@@ -18,6 +18,12 @@
             </div>
           </div>
 
+          <% if @freelancer.demo_freelancer? %>
+            <p class="alert alert-secondary small mt-3 mb-0">
+              <strong>Demo profile.</strong> The freelancer and reviews on this page are sample content, not real client feedback.
+            </p>
+          <% end %>
+
           <% if @freelancer.links.any? %>
             <div class="mt-3">
               <% @freelancer.links.order(:position).each do |link| %>
