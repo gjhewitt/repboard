@@ -201,15 +201,13 @@ inside Puma on Render (`SOLID_QUEUE_IN_PUMA`).
 
 ## Known issues — do not replicate these patterns
 
-1. **`links.user_id` is nullable in the schema** while `Link belongs_to :user`
-   requires it. Add `null: false` to match the model.
-2. **`settings_controller` permits `_destroy`** and `User` sets `allow_destroy: true`,
+1. **`settings_controller` permits `_destroy`** and `User` sets `allow_destroy: true`,
    but no view renders a destroy checkbox. Dead config.
-3. **`appdev_support` is a top-level gem**, so it loads in production. Move it to
+2. **`appdev_support` is a top-level gem**, so it loads in production. Move it to
    `:development` or remove it.
-4. **Inline JS on the client dashboard.** The Share button uses an `onclick`
+3. **Inline JS on the client dashboard.** The Share button uses an `onclick`
    clipboard handler instead of the existing `clipboard_controller.js`.
-5. **Delete confirm doesn't fire.** The client dashboard's Delete `button_to` uses
+4. **Delete confirm doesn't fire.** The client dashboard's Delete `button_to` uses
    `data: { confirm: }` (rails-ujs), which Turbo ignores. Use
    `form: { data: { turbo_confirm: "..." } }` like the admin queue does.
 
