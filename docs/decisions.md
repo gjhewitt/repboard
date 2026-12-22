@@ -214,3 +214,51 @@ SSH tunnel to a remote database would still look local.
 doesn't protect db:seed like it protects db:drop. I made the seeds safe to run
 anywhere. The one task that still wipes data checks which database it's connected
 to, not just which environment it's in."
+
+
+## Make `_destroy` live instead of deleting it (2026-12-22)
+
+**Decision:** The settings form now has a Remove checkbox on each saved link. I
+kept `allow_destroy: true` and the permitted `_destroy`, which I had listed as
+dead config.
+
+**Alternatives considered:**
+- *Delete the config.* That's what my Known Issues list implied. It would have
+  tidied the code and left freelancers with no way to remove a link.
+- *Treat a cleared row as a removal.* No checkbox needed, but someone could
+  delete a link by accident.
+- *A separate delete button and route for each link.* Fine, but it's a second way
+  to save on a page that already has one form.
+
+**Why:** The config wasn't dead. The form was missing the other half. Clearing the
+fields didn't work either: `reject_if: :all_blank` sees the link's hidden id, so
+the row isn't blank and fails validation.
+
+**How I'd say it in an interview:** "I had this down as dead code to delete. When I
+checked why it was there, I found users couldn't remove a link at all. So I
+finished the feature instead of deleting half of it."
+
+
+## Five links at most, oldest first (2026-12-22)
+
+**Decision:** `User` allows up to 5 links and shows them in the order they were
+added. `position` is ignored now and gets dropped in a later deploy.
+
+**Alternatives considered:**
+- *No limit.* Sign-up is open, so one account could post a page of spam links.
+- *`validates :links, length: { maximum: 5 }`.* When the links aren't loaded, it
+  also counts the ones being removed, so swapping a link at the limit fails.
+- *Let people reorder.* More UI and JavaScript for 5 links, and nobody has asked
+  for it.
+- *Drop the column in the same deploy.* Render migrates while the old version is
+  still running. Rails includes every column it knows about when it inserts, so
+  adding a link would fail until the new version was live.
+
+**Why:** Five covers a portfolio, GitHub, LinkedIn, a blog and one more. The cap
+doesn't stop someone from opening more accounts, so profile links are also
+`nofollow ugc`. Two deploys is more care than this table needs today, but it only
+costs one extra line and a small PR.
+
+**How I'd say it in an interview:** "Render runs migrations before the new code is
+live, so dropping a column can break the version that's still running. I told Rails
+to ignore the column first, and I'll drop it in the next deploy."
