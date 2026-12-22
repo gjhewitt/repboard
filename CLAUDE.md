@@ -222,9 +222,11 @@ inside Puma on Render (`SOLID_QUEUE_IN_PUMA`).
    `:development` or remove it.
 2. **Inline JS on the client dashboard.** The Share button uses an `onclick`
    clipboard handler instead of the existing `clipboard_controller.js`.
-3. **Delete confirm doesn't fire.** The client dashboard's Delete `button_to` uses
-   `data: { confirm: }` (rails-ujs), which Turbo ignores. Use
-   `form: { data: { turbo_confirm: "..." } }` like the admin queue does.
+3. **Two confirm systems.** Turbo Drive is off in `application.js`, so
+   `turbo_confirm` does nothing unless the form also has `turbo: true` (see the admin
+   queue). The client dashboard's Delete uses `data: { confirm: }`, which works
+   through rails-ujs. Don't remove rails-ujs or turn Drive on without checking every
+   confirm.
 
 ## Testing
 
