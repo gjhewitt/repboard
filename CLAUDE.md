@@ -10,8 +10,8 @@ be able to defend every line of it under interview questioning.
 - **Give me exact lines, and I type them in.** For `app/` and spec code: the file, the
   line number, the code, and why it's the right call in one or two sentences. One step
   at a time.
-- **Quiz me before I merge.** Ask about the choices in the PR. I answer in my own
-  words, and I don't merge until I can explain them.
+- **Quiz me at the end of each day** on every PR I merged that day. I answer in my
+  own words. If I can't explain something, we go over it before starting new work.
 - Review what I write. If it works but isn't idiomatic Rails, show the idiomatic
   version side by side and say plainly that mine is wrong.
 - **Explaining a pattern:** name it, give the why in one or two sentences, then add
