@@ -50,10 +50,11 @@ RSpec.describe "Reviews", type: :request do
         expect(flash[:alert]).to eq("You're not allowed to do that.")
       end
 
-      it "still lets it review a demo freelancer" do
+      it "refuses a review of a demo freelancer" do
         params = { review: { reviewee_id: demo_freelancer.id, stars: 5, body: "Clean frontend work, on time." } }
 
-        expect { post reviews_path, params: params }.to change(Review, :count).by(1)
+        expect { post reviews_path, params: params }.not_to change(Review, :count)
+        expect(flash[:alert]).to eq("You're not allowed to do that.")
       end
     end
 
