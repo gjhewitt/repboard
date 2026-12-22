@@ -57,6 +57,7 @@ development:
 test:
   <<: *default
   url: <%= ENV.fetch("TEST_DATABASE_URL", "postgresql://localhost/repboard_test") %>
+  seeds: false
 
 # As with config/credentials.yml, you never want to store sensitive information,
 # like your database password, in your source code. If your source code is
