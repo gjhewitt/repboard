@@ -34,6 +34,16 @@ RSpec.describe "Admin::Reviews", type: :request do
         .to be < response.body.index("Review written by newer.")
     end
 
+    it "asks for confirmation on Hide and Restore, since both are final" do
+      review_from("disputed", status: "flagged", flagged_at: 1.day.ago)
+      sign_in admin
+
+      get admin_reviews_path
+
+      forms = response.parsed_body.css("article form[data-turbo='true'][data-turbo-confirm]")
+      expect(forms.size).to eq(2)
+    end
+
     it "refuses a signed-in user who is not an admin" do
       sign_in freelancer
 

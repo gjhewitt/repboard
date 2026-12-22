@@ -262,3 +262,23 @@ costs one extra line and a small PR.
 **How I'd say it in an interview:** "Render runs migrations before the new code is
 live, so dropping a column can break the version that's still running. I told Rails
 to ignore the column first, and I'll drop it in the next deploy."
+
+
+## Turn Turbo on for two forms, not the whole app (2026-12-22)
+
+**Decision:** Hide and Restore in the admin queue have `turbo: true`, so their
+confirmation box works. Turbo Drive stays off everywhere else.
+
+**Alternatives considered:**
+- *Turn Turbo Drive on.* It's the Rails default and where I want to end up, but it
+  changes how every page loads. That needs its own PR and testing.
+- *Use `data: { confirm: }` like the Delete button.* It works today, but it depends
+  on rails-ujs, which Rails has replaced with Turbo.
+
+**Why:** Both decisions are final, and one click was enough to make them. My notes
+blamed the Delete button, but testing in a browser showed Delete was fine and the
+admin buttons weren't.
+
+**How I'd say it in an interview:** "Turbo was off for the whole app, so the confirm
+on my admin buttons never ran. I turned it on for just those two forms, because
+turning it on everywhere is a bigger change than a bug fix should make."
