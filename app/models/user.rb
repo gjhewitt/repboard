@@ -33,9 +33,12 @@ class User < ApplicationRecord
   devise :database_authenticatable, :registerable,
          :recoverable, :rememberable, :validatable
 
+  MAX_LINKS = 5
+
   validates :slug, uniqueness: true, allow_nil: true
   validates :display_name, presence: true, length: { maximum: 60 }
   validates :bio, length: { maximum: 500 }, allow_nil: true
+  validate :links_within_limit
 
   has_many :reviews_given, class_name: "Review", foreign_key: "reviewer_id", dependent: :destroy
   has_many :reviews_received, class_name: "Review", foreign_key: "reviewee_id", dependent: :destroy
@@ -68,5 +71,14 @@ class User < ApplicationRecord
 
   def review_count
     public_reviews.count
+  end
+
+  private
+
+  # Not `length: { maximum: }`: when links aren't loaded yet, that also counts
+  # the ones being removed, so swapping a link at the limit would fail.
+  def links_within_limit
+    kept_links = links.reject(&:marked_for_destruction?)
+    errors.add(:links, "are limited to #{MAX_LINKS}") if kept_links.size > MAX_LINKS
   end
 end
