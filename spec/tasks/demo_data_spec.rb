@@ -72,7 +72,7 @@ RSpec.describe "demo_data rake task" do
     expect(flagged.first.flag_reason).to eq("not_a_client")
   end
 
-  it "warns instead of failing when a visitor withdrew the flag" do
+    it "warns instead of failing when the flag was already used" do
     expect { run_task }.to output(/Demo data ready/).to_stdout
 
     demo = User.find_by!(email: "demo@repboard.com")
