@@ -225,8 +225,6 @@ inside Puma on Render (`SOLID_QUEUE_IN_PUMA`).
 3. **Delete confirm doesn't fire.** The client dashboard's Delete `button_to` uses
    `data: { confirm: }` (rails-ujs), which Turbo ignores. Use
    `form: { data: { turbo_confirm: "..." } }` like the admin queue does.
-4. **`links.position` is waiting to be dropped.** `Link` ignores the column. Once
-   that's deployed, remove the column and the `ignored_columns` line in one PR.
 
 ## Testing
 
