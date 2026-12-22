@@ -68,12 +68,11 @@ task({ sample_data: :environment }) do
   puts "Creating portfolio links..."
   link_labels = [ "Portfolio", "LinkedIn", "GitHub", "Twitter", "Personal Site", "Blog" ]
   (freelancers + [ demo ]).each do |user|
-    rand(2..4).times do |idx|
+    rand(2..4).times do
       Link.create!(
         user: user,
         label: link_labels.sample,
-        url: "https://#{Faker::Internet.domain_name}",
-        position: idx
+        url: "https://#{Faker::Internet.domain_name}"
       )
     end
   end

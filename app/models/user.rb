@@ -47,7 +47,7 @@ class User < ApplicationRecord
            -> { visible },
            class_name: "Review", foreign_key: :reviewee_id, inverse_of: :reviewee
 
-  has_many :links, dependent: :destroy
+  has_many :links, -> { order(:created_at, :id) }, dependent: :destroy
   accepts_nested_attributes_for :links, allow_destroy: true, reject_if: :all_blank
   scope :freelancers, -> { where(reviewable: true) }
 

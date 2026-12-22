@@ -102,5 +102,23 @@ RSpec.describe "Profiles", type: :request do
       expect(response).to have_http_status(:ok)
       expect(response.body).not_to include("not real client feedback")
     end
+
+    it "shows links oldest first" do
+      freelancer.links.create!(label: "Newer link", url: "https://new.example.com", created_at: 1.day.ago)
+      freelancer.links.create!(label: "Older link", url: "https://old.example.com", created_at: 2.days.ago)
+
+      get profile_path(freelancer.slug)
+
+      expect(response.body.index("Older link")).to be < response.body.index("Newer link")
+    end
+
+    it "marks profile links as user-generated" do
+      freelancer.links.create!(label: "GitHub", url: "https://github.com/example")
+
+      get profile_path(freelancer.slug)
+
+      link = response.parsed_body.at_css("a[href='https://github.com/example']")
+      expect(link["rel"]).to eq("nofollow ugc noopener")
+    end
   end
 end
