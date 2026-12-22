@@ -185,3 +185,32 @@ accounts like strangers. At first I let the demo client review demo freelancers.
 I saw that anyone could write on the page my landing page links to. Now the policy
 refuses every change, and the views ask the same policy, so nobody sees a button that
 won't work."
+
+
+## Seeds are additive; destructive tasks check where the database is (2026-12-21)
+
+**Decision:** `db/seeds.rb` now just runs `demo_data`, which only adds or updates
+demo rows. `sample_data` still wipes everything, but it refuses to run unless the
+database host is local.
+
+**Alternatives considered:**
+- *Keep the old seeds and add a production guard.* `Rails.env` is `development` on
+  my laptop even when `DATABASE_URL` points at production, so it wouldn't have
+  caught this mistake.
+- *Move `demo_data` into a plain Ruby object that both call.* Cleaner and easier to
+  test, but it moves about 180 lines in a safety fix. I'll do it with the demo
+  email rules in a later PR.
+- *Rely on Rails' own check.* `db:drop` and `db:schema:load` refuse to run on a
+  database marked as production, but `db:seed` doesn't have that check. I confirmed
+  it in the Rails 8.1.4.1 source (`databases.rake`). The check also compares
+  environment names, not hosts.
+
+**Why:** My README said to put the Supabase URL in `.env` and then run `db:seed`,
+and the seeds started by deleting every review and user. Following my own
+instructions would have wiped production. The host check reads the config, so an
+SSH tunnel to a remote database would still look local.
+
+**How I'd say it in an interview:** "My seeds deleted everything first, and Rails
+doesn't protect db:seed like it protects db:drop. I made the seeds safe to run
+anywhere. The one task that still wipes data checks which database it's connected
+to, not just which environment it's in."

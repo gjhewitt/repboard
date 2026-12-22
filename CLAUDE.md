@@ -80,7 +80,7 @@ whether it serves the product or just my curiosity:
   don't merge past it. Dependabot opens security PRs for gems and version PRs for
   GitHub Actions. Bump Brakeman by hand: `bundle update --conservative brakeman`.
 
-### Seed data — three tasks, two of them destructive
+### Seed data — three tasks, one of them destructive
 
 - `bin/rails demo_data` (`lib/tasks/demo_data.rake`) — **safe.** Idempotent. On every
   run it enforces the public demo accounts' display name, bio, `reviewable`, and
@@ -90,12 +90,16 @@ whether it serves the product or just my curiosity:
   5 demo clients, 8 demo freelancers (`demo.freelancer.N@`), and 20 fixed reviews
   whose stars and text it also enforces (one flagged `not_a_client` on the demo
   account). The only task that may ever be pointed at production, and only by me.
+- `bin/rails db:seed` (`db/seeds.rb`) — **safe.** Runs `demo_data`, so it never
+  deletes anything. `bin/setup` runs it on a brand-new development database.
+  `seeds: false` in `config/database.yml` stops `db:prepare` from seeding the
+  test database.
 - `bin/rails sample_data` (`lib/tasks/sample_data.rake`) — **destructive.** Opens
   with `Review.destroy_all; Link.destroy_all; User.destroy_all`, then seeds clients,
-  freelancers, reviews, and flags a few via `Review#flag`. Its production guard
-  checks the *process's* `Rails.env`, not which database `DATABASE_URL` points at.
-  Never run it without saying so first.
-- `bin/rails db:seed` (`db/seeds.rb`) — **destructive.** Wipes reviews and users first.
+  freelancers, reviews, and flags a few via `Review#flag`. It refuses to run in
+  production or when the configured database host isn't local (no host, `localhost`
+  or `127.0.0.1`). An SSH tunnel to a remote database looks local, so it would get
+  through. Never run it without saying so first.
 
 ## Environment (local, macOS)
 
