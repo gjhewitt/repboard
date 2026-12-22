@@ -90,6 +90,20 @@ RSpec.describe "Settings", type: :request do
       }.to change { freelancer.reload.links_count }.from(1).to(2)
     end
 
+    it "saves a link typed without https://" do
+      patch settings_path, params: { user: { links_attributes: { "0" => { label: "Google", url: "google.com" } } } }
+
+      expect(response).to redirect_to("/settings")
+      expect(Link.last.url).to eq("https://google.com")
+    end
+
+    it "uses plain text url fields with a url keyboard on phones" do
+      get settings_path
+
+      expect(url_fields.map { |field| field["type"] }.uniq).to eq([ "text" ])
+      expect(url_fields.map { |field| field["inputmode"] }.uniq).to eq([ "url" ])
+    end
+
     it "ignores blank new rows" do
       expect {
         patch settings_path, params: { user: { links_attributes: { "0" => { label: "", url: "" } } } }
@@ -102,7 +116,7 @@ RSpec.describe "Settings", type: :request do
       patch settings_path, params: { user: { links_attributes: { "0" => { label: "Blog", url: "not-a-url" } } } }
 
       expect(response).to have_http_status(422)
-      expect(response.body).to include("must start with http:// or https://")
+      expect(response.body).to include("must be a web address, like https://example.com")
       expect(url_fields.size).to eq(5)
     end
   end

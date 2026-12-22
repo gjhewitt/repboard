@@ -50,7 +50,7 @@
                     <%= link_form.text_field :label, class: "form-control", placeholder: "Label (e.g. LinkedIn)" %>
                   </div>
                   <div class="col-8">
-                    <%= link_form.text_field :url, class: "form-control", placeholder: "https://..." %>
+                    <%= link_form.text_field :url, inputmode: "url", class: "form-control", placeholder: "example.com" %>
                     <% if link_form.object.persisted? %>
                       <div class="form-check mt-1">
                         <%= link_form.check_box :_destroy, class: "form-check-input" %>
