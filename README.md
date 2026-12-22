@@ -14,42 +14,69 @@ A portable reputation platform that lets freelancers collect structured client f
 - Turbo & Stimulus
 - Deployed on Render
 
+### Requirements
+
+- Ruby 3.4.13 (see `.ruby-version`)
+- Bundler 2.6.5 (`gem install bundler -v 2.6.5`)
+- PostgreSQL 15
+
+JavaScript is served with importmap, so you don't need Node.js.
+
 ### Local Setup
 
-1. **Clone the repo**
-```bash
+These steps are for macOS with [Homebrew](https://brew.sh).
+
+1. **Install and start PostgreSQL**
+
+   ```bash
+   brew install postgresql@15
+   brew services start postgresql@15
+   export PATH="$(brew --prefix postgresql@15)/bin:$PATH"
+   ```
+
+   The `export` line lets the `pg` gem find PostgreSQL when it installs.
+
+2. **Clone the repo**
+
+   ```bash
    git clone https://github.com/gjhewitt/repboard.git
    cd repboard
-```
+   ```
 
-2. **Install dependencies**
-```bash
-   bundle install
-```
+3. **Create a `.env` file** in the project root:
 
-3. **Set up environment variables**
+   ```
+   DATABASE_URL=postgresql://<your-postgres-role>@localhost:5432/repboard_development?pool=5
+   ```
 
-   Create a `.env` file in the root with:
-```
-   DATABASE_URL=your_supabase_postgres_url
-```
+   With Homebrew, your role is your macOS username. Run `whoami` to see it.
 
-4. **Set up the database**
-```bash
-   rails db:create db:migrate db:seed
-```
+   > **Warning:** never put production's `DATABASE_URL` in `.env`. Every local
+   > command would then run against the live database.
+
+4. **Install gems, create the databases and add the demo data**
+
+   ```bash
+   bin/setup
+   ```
 
 5. **Start the server**
-```bash
+
+   ```bash
    bin/dev
-```
+   ```
 
-6. Visit `http://localhost:3000`
+6. Visit `http://localhost:3000` and sign in with a demo account:
 
-### Requirements
-- Ruby 3.4+
-- PostgreSQL
-- Node.js (for asset pipeline)
+   | Account | Email | Password |
+   |---|---|---|
+   | Freelancer | `demo@repboard.com` | `RepBoardDemo2026` |
+   | Client | `client@repboard.com` | `RepBoardDemo2026` |
+
+   The demo accounts are read-only. To change things, sign up for your own account.
+
+To add or reset the demo data later, run `bin/rails db:seed`. It never deletes
+anything.
 
 ## ERD
 
