@@ -1,10 +1,14 @@
-desc "Reset the database and seed it with believable demo data"
+desc "Wipe the LOCAL database and fill it with random sample data"
 task({ sample_data: :environment }) do
   starting = Time.now
 
-  if Rails.env.production?
-    puts "Refusing to run sample_data in production!"
-    exit
+  # Rails.env says how the app was started, not which database it's using.
+  host = ActiveRecord::Base.connection_db_config.host
+  local = host.blank? || [ "localhost", "127.0.0.1" ].include?(host)
+
+  if Rails.env.production? || !local
+    abort "Refusing to run sample_data: it deletes every record. " \
+          "Environment: #{Rails.env}, database host: #{host.inspect}."
   end
 
   puts "Wiping existing data..."
