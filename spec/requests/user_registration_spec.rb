@@ -36,5 +36,29 @@ RSpec.describe "Devise registration params", type: :request do
       expect(new_user).to be_present
       expect(new_user.reviewable).to be(true)
     end
+
+    def sign_up_with_photo(avatar_url)
+      post user_registration_path, params: {
+        user: {
+          email: "photo@example.com",
+          password: "password123",
+          password_confirmation: "password123",
+          display_name: "Photo Tester",
+          avatar_url: avatar_url
+        }
+      }
+    end
+
+    it "cleans up a photo URL sent at sign up" do
+      sign_up_with_photo("example.com/me.jpg")
+
+      expect(User.find_by(email: "photo@example.com").avatar_url).to eq("https://example.com/me.jpg")
+    end
+
+    it "does not create an account with a bad photo URL" do
+      expect { sign_up_with_photo("javascript:alert(1)") }.not_to change(User, :count)
+
+      expect(response).to have_http_status(422)
+    end
   end
 end

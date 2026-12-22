@@ -26,8 +26,8 @@
               <h5 class="fw-bold mb-3" style="color: #028090;">Profile Photo</h5>
               <div class="mb-4">
                 <%= f.label :avatar_url, "Photo URL", class: "form-label" %>
-                <%= f.text_field :avatar_url, class: "form-control", placeholder: "https://example.com/your-photo.jpg" %>
-                <div class="form-text">Paste a link to your profile photo (LinkedIn, Gravatar, etc.)</div>
+                <%= f.text_field :avatar_url, inputmode: "url", class: "form-control", placeholder: "https://example.com/your-photo.jpg" %>
+                <div class="form-text">Optional. Link to the photo itself, not the page it's on. On GitHub, that's github.com/your-username.png.</div>
               </div>
 
               <h5 class="fw-bold mb-3" style="color: #028090;">Basic Info</h5>

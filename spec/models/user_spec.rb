@@ -118,4 +118,54 @@ RSpec.describe User, type: :model do
       expect(user).to be_valid
     end
   end
+
+  describe "cleaning up the photo URL" do
+    it "adds https:// when it's missing" do
+      expect(User.new(avatar_url: "example.com/me.jpg").avatar_url).to eq("https://example.com/me.jpg")
+    end
+
+    it "removes spaces around it" do
+      expect(User.new(avatar_url: "  https://example.com/me.jpg  ").avatar_url).to eq("https://example.com/me.jpg")
+    end
+
+    it "changes http:// to https://" do
+      expect(User.new(avatar_url: "http://example.com/me.jpg").avatar_url).to eq("https://example.com/me.jpg")
+    end
+  end
+
+  describe "checking the photo URL" do
+    def user_with_photo(avatar_url)
+      User.new(email: "photo@example.com", password: "password123",
+               display_name: "Photo Tester", avatar_url: avatar_url)
+    end
+
+    it "accepts a photo typed without https://" do
+      expect(user_with_photo("example.com/me.jpg")).to be_valid
+    end
+
+    it "allows a blank photo" do
+      expect(user_with_photo("")).to be_valid
+    end
+
+    [
+      "hello",                            # no dot, so it can't be a real site
+      "me.jpg",                           # a file name, not a web address
+      "javascript:alert(document.cookie)" # code, not a photo
+    ].each do |avatar_url|
+      it "rejects #{avatar_url}" do
+        user = user_with_photo(avatar_url)
+
+        expect(user).not_to be_valid
+        expect(user.errors[:avatar_url]).to be_present
+      end
+    end
+
+    it "lets a user with an old bad photo change their password" do
+      user = user_with_photo(nil)
+      user.save!
+      user.update_column(:avatar_url, "hello")
+
+      expect(user.reload.update(password: "newpassword123")).to be(true)
+    end
+  end
 end
