@@ -154,3 +154,34 @@ update_column or insert_all. Before adding it I checked production, because
 Render migrates on deploy. There were no links yet, so nothing to scan. On a
 big table, SET NOT NULL locks the table while it checks every row, so I'd add
 a check constraint as NOT VALID first and validate it separately."
+
+
+## The public demo is read-only (2026-12-21)
+
+**Decision:** The two public demo logins can look at everything and change nothing.
+`ReviewPolicy` refuses to let them write, delete or flag a review, and nobody can
+review a demo profile. This reverses the rule from PR #101, which let the demo
+client review demo freelancers.
+
+**Alternatives considered:**
+- *Keep #101 and clean up with `demo_data`.* The task puts its own reviews back, but
+  it doesn't delete extra ones and can't flag a review twice. Junk would stay on the
+  profile my landing page links to until I noticed.
+- *Only block the demo logins.* Anyone can sign up as a client with a made-up email
+  and still post on `/profile/demo`. Jordan can't flag anymore, so an admin couldn't
+  hide it either.
+- *A `before_action` guard in `FlagsController`.* Shorter, but the dashboard couldn't
+  ask it, so the buttons and the rule could disagree.
+
+**Why:** The demo passwords are published, so anyone can be these users. #101 kept
+the demo client off real profiles, but a stranger could still write anything on
+`/profile/demo`. Flags were worse: a review can only be flagged once, so one visitor
+could use up the flag that shows the Disputed badge. I checked production first and
+found no damage. The cost is that visitors can't try leaving a review, so I'll show
+that side in a demo video. It also fits where RepBoard is going: invite-only reviews.
+
+**How I'd say it in an interview:** "My demo passwords are public, so I treat those
+accounts like strangers. At first I let the demo client review demo freelancers. Then
+I saw that anyone could write on the page my landing page links to. Now the policy
+refuses every change, and the views ask the same policy, so nobody sees a button that
+won't work."
