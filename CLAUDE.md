@@ -175,9 +175,16 @@ because `length: { maximum: }` also counts links being removed when the associat
 isn't loaded. The order is the scope on `has_many :links`.
 `SettingsController#build_blank_links` tops the form up to the cap. Public links use
 `rel="nofollow ugc noopener"`.
-`Link` normalizes `url`: it strips spaces and adds `https://` when there's no scheme.
-The format check needs http(s) and a hostname with a dot and no `@`. Keep the form's
-`text_field`: `url_field` makes the browser reject `google.com`.
+`WebAddress` (`app/models/web_address.rb`) holds the URL rules `Link#url` and
+`User#avatar_url` share: `clean` strips spaces and adds `https://` when there's no
+scheme, and `FORMAT` needs http(s) and a hostname with a dot and no `@`. Keep the
+form's `text_field`: `url_field` makes the browser reject `google.com`.
+
+**Profile photo.** `User#avatar_url` is an optional link to an image, not an upload.
+On top of the `WebAddress` rules, `http://` becomes `https://`, and there must be
+something after the domain, so `me.jpg` fails. The check runs only when `avatar_url`
+changes, so an old value can't block a password change. The profile uses a plain
+`<img>` because `image_tag` raises on a value that isn't a full URL or an app asset.
 
 **Review moderation: flagging is a request, not a verdict.**
 - `Review#status` is `published` / `flagged` / `hidden`.

@@ -53,6 +53,32 @@ RSpec.describe "Settings", type: :request do
     expect(Link.exists?(link.id)).to be(true)
   end
 
+  describe "profile photo" do
+    before { sign_in freelancer }
+
+    it "saves a photo typed without https://" do
+      patch settings_path, params: { user: { avatar_url: "example.com/me.jpg" } }
+
+      expect(response).to redirect_to("/settings")
+      expect(freelancer.reload.avatar_url).to eq("https://example.com/me.jpg")
+    end
+
+    it "uses a plain text field with a url keyboard on phones" do
+      get settings_path
+
+      field = response.parsed_body.at_css("input[name='user[avatar_url]']")
+      expect(field["type"]).to eq("text")
+      expect(field["inputmode"]).to eq("url")
+    end
+
+    it "shows an error that matches the field's label" do
+      patch settings_path, params: { user: { avatar_url: "me.jpg" } }
+
+      expect(response).to have_http_status(422)
+      expect(response.body).to include("Photo URL must be a link to a photo")
+    end
+  end
+
   describe "profile links" do
     let!(:github) { freelancer.links.create!(label: "GitHub", url: "https://github.com/example") }
 

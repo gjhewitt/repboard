@@ -120,5 +120,14 @@ RSpec.describe "Profiles", type: :request do
       link = response.parsed_body.at_css("a[href='https://github.com/example']")
       expect(link["rel"]).to eq("nofollow ugc noopener")
     end
+
+    it "describes the profile photo for screen readers" do
+      freelancer.update!(avatar_url: "https://example.com/me.jpg")
+
+      get profile_path(freelancer.slug)
+
+      photo = response.parsed_body.at_css("img[src='https://example.com/me.jpg']")
+      expect(photo["alt"]).to eq("Photo of Test Freelancer")
+    end
   end
 end

@@ -39,6 +39,11 @@ class User < ApplicationRecord
   validates :display_name, presence: true, length: { maximum: 60 }
   validates :bio, length: { maximum: 500 }, allow_nil: true
   validate :links_within_limit
+  # Only when it changes, so an old photo URL can't block a password change.
+  validate :avatar_url_points_to_a_photo, if: :avatar_url_changed?
+
+  # The site is https, so an http:// photo might not show. Links can stay http://.
+  normalizes :avatar_url, with: ->(url) { WebAddress.clean(url).sub(/\Ahttp:/i, "https:") }
 
   has_many :reviews_given, class_name: "Review", foreign_key: "reviewer_id", dependent: :destroy
   has_many :reviews_received, class_name: "Review", foreign_key: "reviewee_id", dependent: :destroy
@@ -80,5 +85,13 @@ class User < ApplicationRecord
   def links_within_limit
     kept_links = links.reject(&:marked_for_destruction?)
     errors.add(:links, "are limited to #{MAX_LINKS}") if kept_links.size > MAX_LINKS
+  end
+
+  # A photo needs something after the domain. Without that, "me.jpg" would pass as https://me.jpg.
+  def avatar_url_points_to_a_photo
+    return if avatar_url.blank?
+    return if avatar_url.match?(WebAddress::FORMAT) && avatar_url.match?(%r{\Ahttps://[^/]+/\S}i)
+
+    errors.add(:avatar_url, "must be a link to a photo, like https://example.com/me.jpg")
   end
 end

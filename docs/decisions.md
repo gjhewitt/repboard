@@ -310,3 +310,32 @@ change.
 the same treatment no matter how it's created. My specs showed that adding https://
 made my old validation too weak, because even 'hello' passed. So I tightened the rule
 in the same PR."
+
+## Check photo URLs with the link rules, plus two more (2026-12-22)
+
+**Decision:** The URL cleanup and format check moved from `Link` into a `WebAddress`
+module, and `User#avatar_url` uses them too. Photos have two extra rules: `http://`
+becomes `https://`, and there must be something after the domain. A blank photo is
+fine. The check only runs when `avatar_url` changes.
+
+**Alternatives considered:**
+- *Copy the rules into `User`.* Quick, but a fix in one place could miss the other.
+- *Use a concern or a custom validator.* `normalizes` and Rails' validations already
+  do the work. I only had to share one regex and one method.
+- *Reject `http://` photos.* The user would have to add the "s" by hand to get the
+  same result.
+- *Require an ending like `.jpg`.* Many real photo links don't have one, including
+  Gravatar's.
+- *Check the photo on every save.* Production has no bad photos today, but if the
+  rule gets stricter later, an old photo could block a password change.
+
+**Why:** `example.com/me.jpg` used to save and show a broken image. `http://` stays
+allowed for links, because a visitor clicks through to them. A photo loads inside my
+https page, where browsers upgrade or block it. The rule checks the shape of the
+address, not whether there's an image there, so a link to a web page still gets
+through.
+
+**How I'd say it in an interview:** "Links and photos needed the same URL rules, so I
+moved them into one small module instead of copying them. The photo check only runs
+when the photo changes, because Rails validates the whole user on every save, and an
+old photo shouldn't stop someone from changing their password."
