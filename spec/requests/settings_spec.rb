@@ -40,4 +40,70 @@ RSpec.describe "Settings", type: :request do
     expect(response.body).to include("read-only")
     expect(response.body).not_to include("Save Profile")
   end
+
+  it "does not let the demo account change its links" do
+    demo = User.create!(email: "demo@repboard.com", password: "password123",
+                        display_name: "Jordan Ellis", reviewable: true)
+    link = demo.links.create!(label: "GitHub", url: "https://github.com/example")
+    sign_in demo
+
+    patch settings_path, params: { user: { links_attributes: { "0" => { id: link.id, _destroy: "1" } } } }
+
+    expect(response).to redirect_to(root_path)
+    expect(Link.exists?(link.id)).to be(true)
+  end
+
+  describe "profile links" do
+    let!(:github) { freelancer.links.create!(label: "GitHub", url: "https://github.com/example") }
+
+    before { sign_in freelancer }
+
+    def url_fields
+      response.parsed_body.css("input[name$='[url]']")
+    end
+
+    it "fills the form up to 5 rows when a link is already saved" do
+      get settings_path
+
+      expect(url_fields.map { |field| field["value"] })
+        .to eq([ "https://github.com/example", nil, nil, nil, nil ])
+    end
+
+    it "shows a Remove checkbox on the saved link only" do
+      get settings_path
+
+      checkboxes = response.parsed_body.css("input[type='checkbox'][name$='[_destroy]']")
+      expect(checkboxes.size).to eq(1)
+    end
+
+    it "removes a link and lowers links_count" do
+      expect {
+        patch settings_path, params: { user: { links_attributes: { "0" => { id: github.id, _destroy: "1" } } } }
+      }.to change { freelancer.reload.links_count }.from(1).to(0)
+
+      expect(Link.exists?(github.id)).to be(false)
+    end
+
+    it "adds a second link" do
+      expect {
+        patch settings_path, params: { user: { links_attributes: { "0" => { label: "Blog", url: "https://blog.example.com" } } } }
+      }.to change { freelancer.reload.links_count }.from(1).to(2)
+    end
+
+    it "ignores blank new rows" do
+      expect {
+        patch settings_path, params: { user: { links_attributes: { "0" => { label: "", url: "" } } } }
+      }.not_to change(Link, :count)
+
+      expect(response).to redirect_to("/settings")
+    end
+
+    it "shows the error and still fills the form to 5 rows when a link is invalid" do
+      patch settings_path, params: { user: { links_attributes: { "0" => { label: "Blog", url: "not-a-url" } } } }
+
+      expect(response).to have_http_status(422)
+      expect(response.body).to include("must start with http:// or https://")
+      expect(url_fields.size).to eq(5)
+    end
+  end
 end

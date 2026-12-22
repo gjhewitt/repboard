@@ -90,4 +90,32 @@ RSpec.describe User, type: :model do
       expect(user_with("demo.freelancer.2@repboard.com", reviewable: false)).not_to be_demo_freelancer
     end
   end
+
+  describe "link limit" do
+    let(:freelancer) do
+      User.create!(email: "freelancer@example.com", password: "password123",
+                   display_name: "Test Freelancer", reviewable: true)
+    end
+    let(:user) { User.find(freelancer.id) }
+
+    before do
+      5.times { |n| freelancer.links.create!(label: "Link #{n}", url: "https://example.com/#{n}") }
+    end
+
+    it "rejects a sixth link" do
+      user.links.build(label: "Blog", url: "https://blog.example.com")
+
+      expect(user).not_to be_valid
+      expect(user.errors[:links]).to include("are limited to 5")
+    end
+
+    it "allows swapping one link for another at the limit" do
+      user.links_attributes = [
+        { id: freelancer.links.first.id, _destroy: "1" },
+        { label: "Blog", url: "https://blog.example.com" }
+      ]
+
+      expect(user).to be_valid
+    end
+  end
 end

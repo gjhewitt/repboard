@@ -12,6 +12,17 @@
 
             <%= form_with model: @user, url: settings_path, method: :patch do |f| %>
 
+              <% if @user.errors.any? %>
+                <div class="alert alert-danger" role="alert">
+                  <p class="mb-1">Your changes weren't saved:</p>
+                  <ul class="mb-0">
+                    <% @user.errors.full_messages.uniq.each do |message| %>
+                      <li><%= message %></li>
+                    <% end %>
+                  </ul>
+                </div>
+              <% end %>
+              
               <h5 class="fw-bold mb-3" style="color: #028090;">Profile Photo</h5>
               <div class="mb-4">
                 <%= f.label :avatar_url, "Photo URL", class: "form-label" %>
@@ -31,7 +42,7 @@
               </div>
 
               <h5 class="fw-bold mb-3" style="color: #028090;">Your Links</h5>
-              <div class="form-text mb-3">Add links to your portfolio, LinkedIn, GitHub, or any other site.</div>
+              <div class="form-text mb-3">Add up to <%= User::MAX_LINKS %> links to your portfolio, LinkedIn, GitHub, or any other site.</div>
 
               <%= f.fields_for :links do |link_form| %>
                 <div class="row mb-2">
@@ -40,6 +51,12 @@
                   </div>
                   <div class="col-8">
                     <%= link_form.text_field :url, class: "form-control", placeholder: "https://..." %>
+                    <% if link_form.object.persisted? %>
+                      <div class="form-check mt-1">
+                        <%= link_form.check_box :_destroy, class: "form-check-input" %>
+                        <%= link_form.label :_destroy, "Remove this link", class: "form-check-label" %>
+                      </div>
+                    <% end %>
                   </div>
                 </div>
               <% end %>

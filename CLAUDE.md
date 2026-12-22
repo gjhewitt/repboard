@@ -169,6 +169,13 @@ instead (see `Review#flag`).
 shared profile links stable. Profiles live at `/profile/:slug` and only resolve
 for `User.freelancers`. The demo account's slug is set by `demo_data`.
 
+**Profile links.** Up to `User::MAX_LINKS` (5) per user, oldest first, edited on
+`/settings` through nested attributes. The cap is a custom validation on `User`
+because `length: { maximum: }` also counts links being removed when the association
+isn't loaded. The order is the scope on `has_many :links`.
+`SettingsController#build_blank_links` tops the form up to the cap. Public links use
+`rel="nofollow ugc noopener"`.
+
 **Review moderation: flagging is a request, not a verdict.**
 - `Review#status` is `published` / `flagged` / `hidden`.
 - The reviewee flags with a `flag_reason` enum (`not_a_client`, `abusive`,
@@ -211,15 +218,15 @@ inside Puma on Render (`SOLID_QUEUE_IN_PUMA`).
 
 ## Known issues — do not replicate these patterns
 
-1. **`settings_controller` permits `_destroy`** and `User` sets `allow_destroy: true`,
-   but no view renders a destroy checkbox. Dead config.
-2. **`appdev_support` is a top-level gem**, so it loads in production. Move it to
+1. **`appdev_support` is a top-level gem**, so it loads in production. Move it to
    `:development` or remove it.
-3. **Inline JS on the client dashboard.** The Share button uses an `onclick`
+2. **Inline JS on the client dashboard.** The Share button uses an `onclick`
    clipboard handler instead of the existing `clipboard_controller.js`.
-4. **Delete confirm doesn't fire.** The client dashboard's Delete `button_to` uses
+3. **Delete confirm doesn't fire.** The client dashboard's Delete `button_to` uses
    `data: { confirm: }` (rails-ujs), which Turbo ignores. Use
    `form: { data: { turbo_confirm: "..." } }` like the admin queue does.
+4. **`links.position` is waiting to be dropped.** `Link` ignores the column. Once
+   that's deployed, remove the column and the `ignored_columns` line in one PR.
 
 ## Testing
 

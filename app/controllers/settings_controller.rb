@@ -4,7 +4,7 @@ class SettingsController < ApplicationController
 
   def edit
     @user = current_user
-    3.times { @user.links.build } if @user.links.empty?
+    build_blank_links
   end
 
   def update
@@ -13,13 +13,19 @@ class SettingsController < ApplicationController
     if @user.update(settings_params)
       redirect_to "/settings", notice: "Profile updated!"
     else
+      build_blank_links
       render :edit, status: :unprocessable_entity
     end
   end
 
   private
 
+  # Tops the form up to the limit. Blank rows are ignored on save (reject_if).
+  def build_blank_links
+    (User::MAX_LINKS - @user.links.size).times { @user.links.build }
+  end
+
   def settings_params
-    params.require(:user).permit(:avatar_url, :display_name, :bio, links_attributes: [ :id, :label, :url, :position, "_destroy" ])
+    params.require(:user).permit(:avatar_url, :display_name, :bio, links_attributes: [ :id, :label, :url, "_destroy" ])
   end
 end
