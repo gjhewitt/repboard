@@ -131,21 +131,24 @@ an account is a freelancer (receives reviews) or a client (leaves reviews). A se
 `admin` boolean (default false, not null) marks moderators. Admins are set from the
 console only: `admin` is never in permitted params, and the public demo accounts
 (`demo@repboard.com`, `client@repboard.com`) must never be admins.
-The demo accounts are also read-only to visitors: `User#demo?` (`User::DEMO_EMAILS`)
-marks them, and `UserPolicy` blocks changing their email, password or settings and
-deleting them. `SettingsController#update` and `Users::RegistrationsController`
-(a Devise subclass, wired in `devise_for`) call `authorize`; the views ask the same
-policy. `demo_data` still resets them, since it doesn't go through the policy.
-The demo client may only review demo freelancers (`User#demo_freelancer?`,
-checked in `ReviewPolicy#create?`), so it can't post on a real user's profile.
+
+**The public demo is read-only: it can look at everything and change nothing.**
+`User#demo?` (`User::DEMO_EMAILS`) marks the two demo accounts. `UserPolicy` blocks
+changing their email, password or settings and deleting them
+(`SettingsController#update` and `Users::RegistrationsController`, a Devise subclass
+wired in `devise_for`, call `authorize`). `ReviewPolicy` stops them from writing,
+deleting or flagging reviews. It also stops everyone from reviewing a demo profile
+(`User#demo_freelancer?`), because anyone can sign up as a client. Views ask the same
+policies. `demo_data` still resets the demo, since it doesn't go through policies.
 
 **Validation vs. authorization.** Rules about what a valid record is, or what state
 change is allowed, live in the model (`Review` validates reviewer/reviewee roles;
 `Review#hide` only works on a flagged review). Rules about who may act live in Pundit
 policies (`app/policies`, `Admin::` namespace for admin rules). `ApplicationController`
 runs `verify_authorized`, so every action must call `authorize` or skip it with a
-comment saying why. `FlagsController` skips it on purpose: its ownership check is the
-scoped lookup through `current_user.reviews_received`, so anyone else's review 404s.
+comment saying why. `FlagsController` uses a scoped lookup and then the policy:
+`current_user.reviews_received` gives a 404 for anyone else's review, then
+`ReviewPolicy#flag?` refuses the demo account.
 Views ask the same policy (`policy(review).destroy?`) so buttons match the rules. Keep
 that split.
 
