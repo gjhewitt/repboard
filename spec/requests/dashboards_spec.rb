@@ -27,6 +27,33 @@ RSpec.describe "Dashboards", type: :request do
       expect(response).to redirect_to(root_path)
       expect(flash[:alert]).to eq("You're not allowed to do that.")
     end
+
+    it "shows a freelancer the flag controls" do
+      Review.create!(reviewer: client, reviewee: freelancer, stars: 5, body: "Great work, delivered on time.")
+      sign_in freelancer
+
+      get dashboard_path
+
+      expect(response.body).to include("Flag as disputed")
+      expect(response.body).not_to include("public demo account")
+    end
+
+    it "shows the public demo account a note instead of the flag controls" do
+      jordan = User.create!(email: "demo@repboard.com", password: "password123",
+                            display_name: "Jordan Ellis", reviewable: true)
+      other_client = User.create!(email: "other@example.com", password: "password123",
+                                  display_name: "Other Client", reviewable: false)
+      Review.create!(reviewer: client, reviewee: jordan, stars: 5, body: "Great work, delivered on time.")
+      flagged = Review.create!(reviewer: other_client, reviewee: jordan, stars: 2, body: "Slow to reply to our request.")
+      flagged.flag("not_a_client")
+      sign_in jordan
+
+      get dashboard_path
+
+      expect(response.body).to include("public demo account")
+      expect(response.body).not_to include("Flag as disputed")
+      expect(response.body).not_to include("Withdraw flag")
+    end
   end
 
   describe "GET /client-dashboard" do
@@ -45,6 +72,27 @@ RSpec.describe "Dashboards", type: :request do
 
       expect(response).to redirect_to(root_path)
       expect(flash[:alert]).to eq("You're not allowed to do that.")
+    end
+
+    it "lets a client delete their own review" do
+      Review.create!(reviewer: client, reviewee: freelancer, stars: 5, body: "Great work, delivered on time.")
+      sign_in client
+
+      get client_dashboard_path
+
+      expect(response.body).to include("Delete")
+    end
+
+    it "hides Delete from the public demo client" do
+      demo_client = User.create!(email: "client@repboard.com", password: "password123",
+                                 display_name: "Casey Morgan", reviewable: false)
+      Review.create!(reviewer: demo_client, reviewee: freelancer, stars: 5, body: "Great work, delivered on time.")
+      sign_in demo_client
+
+      get client_dashboard_path
+
+      expect(response.body).to include("Great work, delivered on time.")
+      expect(response.body).not_to include("Delete")
     end
   end
 end

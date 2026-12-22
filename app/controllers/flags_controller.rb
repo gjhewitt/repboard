@@ -1,9 +1,10 @@
 class FlagsController < ApplicationController
   before_action :authenticate_user!
   before_action :set_review
-  skip_after_action :verify_authorized # Ownership is the scoped lookup in set_review (404 for anyone else)
 
   def create
+    authorize @review, :flag?
+
     if @review.flag(flag_params[:reason])
       redirect_to dashboard_path, notice: "Review flagged. It stays public with a disputed label."
     else
@@ -12,6 +13,8 @@ class FlagsController < ApplicationController
   end
 
   def destroy
+    authorize @review, :flag?
+
     if @review.withdraw_flag
       redirect_to dashboard_path, notice: "Flag withdrawn."
     else
@@ -21,8 +24,8 @@ class FlagsController < ApplicationController
 
   private
 
-  # Looking the review up through current_user is the ownership check:
-  # anyone else's review raises RecordNotFound, which Rails turns into a 404.
+  # Looking the review up through current_user means anyone else's review raises
+  # RecordNotFound, which Rails turns into a 404. ReviewPolicy#flag? checks the rest.
   def set_review
     @review = current_user.reviews_received.find(params[:review_id])
   end

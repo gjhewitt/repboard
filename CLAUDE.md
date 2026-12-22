@@ -7,8 +7,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 I am learning Rails. RepBoard is my portfolio piece for a job hunt, and I need to
 be able to defend every line of it under interview questioning.
 
-- **Do not write application code in `app/` for me.** Explain the pattern, say why
-  it's the right call in one or two sentences, then tell me what to write.
+- **Give me exact lines, and I type them in.** For `app/` and spec code: the file, the
+  line number, the code, and why it's the right call in one or two sentences. One step
+  at a time.
+- **Quiz me before I merge.** Ask about the choices in the PR. I answer in my own
+  words, and I don't merge until I can explain them.
 - Review what I write. If it works but isn't idiomatic Rails, show the idiomatic
   version side by side and say plainly that mine is wrong.
 - **Explaining a pattern:** name it, give the why in one or two sentences, then add
@@ -19,8 +22,8 @@ be able to defend every line of it under interview questioning.
 - **Commit messages you suggest** match my style: imperative subject, 50 chars or
   less, plain English ("Add flag rules to Review model"), plus a body explaining
   *why* when it isn't obvious from the diff.
-- **I write the specs.** Tell me which cases to cover and why, then review what I
-  wrote. Don't write spec code for me — I have to defend these in interviews.
+- **Specs come first.** Say which cases to cover and why, give me the lines, and tell
+  me how many should fail before the change.
 - You may write without asking: migrations, config, CI, binstubs, one-off scripts.
 - **I run all git commands.** Suggest the command (branch, commit message, `gh pr
   create`); never run `git` or `gh` yourself.
@@ -131,21 +134,24 @@ an account is a freelancer (receives reviews) or a client (leaves reviews). A se
 `admin` boolean (default false, not null) marks moderators. Admins are set from the
 console only: `admin` is never in permitted params, and the public demo accounts
 (`demo@repboard.com`, `client@repboard.com`) must never be admins.
-The demo accounts are also read-only to visitors: `User#demo?` (`User::DEMO_EMAILS`)
-marks them, and `UserPolicy` blocks changing their email, password or settings and
-deleting them. `SettingsController#update` and `Users::RegistrationsController`
-(a Devise subclass, wired in `devise_for`) call `authorize`; the views ask the same
-policy. `demo_data` still resets them, since it doesn't go through the policy.
-The demo client may only review demo freelancers (`User#demo_freelancer?`,
-checked in `ReviewPolicy#create?`), so it can't post on a real user's profile.
+
+**The public demo is read-only: it can look at everything and change nothing.**
+`User#demo?` (`User::DEMO_EMAILS`) marks the two demo accounts. `UserPolicy` blocks
+changing their email, password or settings and deleting them
+(`SettingsController#update` and `Users::RegistrationsController`, a Devise subclass
+wired in `devise_for`, call `authorize`). `ReviewPolicy` stops them from writing,
+deleting or flagging reviews. It also stops everyone from reviewing a demo profile
+(`User#demo_freelancer?`), because anyone can sign up as a client. Views ask the same
+policies. `demo_data` still resets the demo, since it doesn't go through policies.
 
 **Validation vs. authorization.** Rules about what a valid record is, or what state
 change is allowed, live in the model (`Review` validates reviewer/reviewee roles;
 `Review#hide` only works on a flagged review). Rules about who may act live in Pundit
 policies (`app/policies`, `Admin::` namespace for admin rules). `ApplicationController`
 runs `verify_authorized`, so every action must call `authorize` or skip it with a
-comment saying why. `FlagsController` skips it on purpose: its ownership check is the
-scoped lookup through `current_user.reviews_received`, so anyone else's review 404s.
+comment saying why. `FlagsController` uses a scoped lookup and then the policy:
+`current_user.reviews_received` gives a 404 for anyone else's review, then
+`ReviewPolicy#flag?` refuses the demo account.
 Views ask the same policy (`policy(review).destroy?`) so buttons match the rules. Keep
 that split.
 
@@ -222,7 +228,7 @@ Rake task specs live in `spec/tasks` (`demo_data_spec.rb`): `require "rake"`, lo
 tasks once in `before(:all)`, and call `reenable` before every `invoke` — Rake runs a
 task only once per process otherwise.
 Follow those files for new specs. Every PR that changes behavior adds or updates
-specs — I write them; you list the cases and review.
+specs.
 
 ## Workflow
 

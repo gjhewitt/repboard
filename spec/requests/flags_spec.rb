@@ -17,6 +17,14 @@ RSpec.describe "Flags", type: :request do
     Review.create!(reviewer: client, reviewee: freelancer, stars: 2,
                    body: "Late and did not communicate.")
   end
+  let(:jordan) do
+    User.create!(email: "demo@repboard.com", password: "password123",
+                 display_name: "Jordan Ellis", reviewable: true)
+  end
+  let(:jordans_review) do
+    Review.create!(reviewer: client, reviewee: jordan, stars: 2,
+                   body: "Slow to reply to our quote request.")
+  end
 
   describe "POST /reviews/:review_id/flag" do
     it "lets the reviewee flag with a reason" do
@@ -65,6 +73,14 @@ RSpec.describe "Flags", type: :request do
       expect(response).to redirect_to(new_user_session_path)
       expect(review.reload).to be_published
     end
+
+    it "refuses the public demo account and changes nothing" do
+      sign_in jordan
+
+      expect { post review_flag_path(jordans_review), params: { flag: { reason: "spam" } } }
+        .not_to change { jordans_review.reload.slice(:status, :flagged_at) }
+      expect(flash[:alert]).to eq("You're not allowed to do that.")
+    end
   end
 
   describe "DELETE /reviews/:review_id/flag" do
@@ -97,6 +113,15 @@ RSpec.describe "Flags", type: :request do
 
       expect(response).to have_http_status(:not_found)
       expect(review.reload).to be_flagged
+    end
+
+    it "refuses the public demo account and keeps the flag" do
+      jordans_review.flag("not_a_client")
+      sign_in jordan
+
+      expect { delete review_flag_path(jordans_review) }
+        .not_to change { jordans_review.reload.slice(:status, :flagged_at) }
+      expect(flash[:alert]).to eq("You're not allowed to do that.")
     end
   end
 

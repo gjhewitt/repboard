@@ -24,6 +24,16 @@ RSpec.describe "Reviews", type: :request do
       expect { post reviews_path, params: review_params }.to change(Review, :count).by(1)
     end
 
+    it "refuses a client reviewing a demo freelancer" do
+      demo_freelancer = User.create!(email: "demo.freelancer.1@repboard.com", password: "password123",
+                                     display_name: "Maya Okonkwo", reviewable: true)
+      params = { review: review_params[:review].merge(reviewee_id: demo_freelancer.id) }
+      sign_in client
+
+      expect { post reviews_path, params: params }.not_to change(Review, :count)
+      expect(flash[:alert]).to eq("You're not allowed to do that.")
+    end
+
     it "refuses a freelancer" do
       other_freelancer = User.create!(email: "other_freelancer@example.com", password: "password123",
                                       display_name: "Other Freelancer", reviewable: true)
@@ -50,10 +60,11 @@ RSpec.describe "Reviews", type: :request do
         expect(flash[:alert]).to eq("You're not allowed to do that.")
       end
 
-      it "still lets it review a demo freelancer" do
+      it "refuses a review of a demo freelancer" do
         params = { review: { reviewee_id: demo_freelancer.id, stars: 5, body: "Clean frontend work, on time." } }
 
-        expect { post reviews_path, params: params }.to change(Review, :count).by(1)
+        expect { post reviews_path, params: params }.not_to change(Review, :count)
+        expect(flash[:alert]).to eq("You're not allowed to do that.")
       end
     end
 
@@ -107,6 +118,17 @@ RSpec.describe "Reviews", type: :request do
       sign_in other_client
 
       expect { delete review_path(review) }.not_to change(Review, :count)
+      expect(flash[:alert]).to eq("You're not allowed to do that.")
+    end
+
+    it "refuses the public demo client, even for its own review" do
+      demo_client = User.create!(email: "client@repboard.com", password: "password123",
+                                 display_name: "Casey Morgan", reviewable: false)
+      demo_review = Review.create!(reviewer: demo_client, reviewee: freelancer, stars: 4,
+                                   body: "Clean frontend work, on time.")
+      sign_in demo_client
+
+      expect { delete review_path(demo_review) }.not_to change(Review, :count)
       expect(flash[:alert]).to eq("You're not allowed to do that.")
     end
   end
