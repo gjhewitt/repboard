@@ -20,8 +20,15 @@
 class Link < ApplicationRecord
   belongs_to :user, counter_cache: true
 
+  # People type "google.com". Add https:// unless there's already a scheme, like http: or mailto:.
+  normalizes :url, with: ->(url) {
+    url = url.strip
+    url.blank? || url.match?(/\A[a-z]+:/i) ? url : "https://#{url}"
+  }
+
   validates :label, presence: true, length: { maximum: 50 }
+  # The hostname needs a dot, so "hello" fails, and can't contain @, so an email address fails.
   validates :url, presence: true,
-                  format: { with: %r{\Ahttps?://\S+\z}i,
-                            message: "must start with http:// or https://" }
+                  format: { with: %r{\Ahttps?://[^\s/?#:@]+\.[^\s/?#:@]+(:\d+)?([/?#]\S*)?\z}i,
+                            message: "must be a web address, like https://example.com" }
 end

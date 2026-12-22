@@ -282,3 +282,31 @@ admin buttons weren't.
 **How I'd say it in an interview:** "Turbo was off for the whole app, so the confirm
 on my admin buttons never ran. I turned it on for just those two forms, because
 turning it on everywhere is a bigger change than a bug fix should make."
+
+
+## Add https:// to links in the model (2026-12-22)
+
+**Decision:** `Link` uses `normalizes` to strip spaces and add `https://` when a
+URL has no scheme. `http://` stays as typed. The validation now needs a hostname
+with a dot and no `@`. The form field stays a `text_field`.
+
+**Alternatives considered:**
+- *Fix it in the controller.* Only covers the settings form. Links made in the
+  console or a rake task would skip it.
+- *Fix it with JavaScript.* Only covers one page, and anyone can skip it.
+- *Use `url_field`.* The browser rejects `google.com` before Rails sees it.
+  `inputmode="url"` gives phones the same keyboard without that check.
+- *Check it with Ruby's `URI.parse`.* It raises an error on addresses with
+  accented letters, like `https://josé.dev`, which are real sites.
+
+**Why:** People type `google.com`, not `https://google.com`. But adding `https://`
+for them made the old rule too weak: "hello" became `https://hello` and passed,
+and `me@example.com` became a link to example.com. The new rule checks the shape
+of the address, not whether the site exists. Photo URLs get their own PR, because
+a `User` is validated on every save, so a bad saved photo could block a password
+change.
+
+**How I'd say it in an interview:** "I clean the URL in the model, so every link gets
+the same treatment no matter how it's created. My specs showed that adding https://
+made my old validation too weak, because even 'hello' passed. So I tightened the rule
+in the same PR."
