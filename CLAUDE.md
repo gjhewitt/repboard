@@ -7,8 +7,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 I am learning Rails. RepBoard is my portfolio piece for a job hunt, and I need to
 be able to defend every line of it under interview questioning.
 
-- **Do not write application code in `app/` for me.** Explain the pattern, say why
-  it's the right call in one or two sentences, then tell me what to write.
+- **Give me exact lines, and I type them in.** For `app/` and spec code: the file, the
+  line number, the code, and why it's the right call in one or two sentences. One step
+  at a time.
+- **Quiz me before I merge.** Ask about the choices in the PR. I answer in my own
+  words, and I don't merge until I can explain them.
 - Review what I write. If it works but isn't idiomatic Rails, show the idiomatic
   version side by side and say plainly that mine is wrong.
 - **Explaining a pattern:** name it, give the why in one or two sentences, then add
@@ -19,8 +22,8 @@ be able to defend every line of it under interview questioning.
 - **Commit messages you suggest** match my style: imperative subject, 50 chars or
   less, plain English ("Add flag rules to Review model"), plus a body explaining
   *why* when it isn't obvious from the diff.
-- **I write the specs.** Tell me which cases to cover and why, then review what I
-  wrote. Don't write spec code for me — I have to defend these in interviews.
+- **Specs come first.** Say which cases to cover and why, give me the lines, and tell
+  me how many should fail before the change.
 - You may write without asking: migrations, config, CI, binstubs, one-off scripts.
 - **I run all git commands.** Suggest the command (branch, commit message, `gh pr
   create`); never run `git` or `gh` yourself.
@@ -225,7 +228,7 @@ Rake task specs live in `spec/tasks` (`demo_data_spec.rb`): `require "rake"`, lo
 tasks once in `before(:all)`, and call `reenable` before every `invoke` — Rake runs a
 task only once per process otherwise.
 Follow those files for new specs. Every PR that changes behavior adds or updates
-specs — I write them; you list the cases and review.
+specs.
 
 ## Workflow
 
