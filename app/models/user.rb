@@ -48,8 +48,8 @@ class User < ApplicationRecord
   accepts_nested_attributes_for :links, allow_destroy: true, reject_if: :all_blank
   scope :freelancers, -> { where(reviewable: true) }
 
-  # Public demo logins. Their passwords are published, so UserPolicy stops them
-  # from changing or deleting their own account. demo_data still resets them.
+  # Public demo logins. Their passwords are published, so they are read-only:
+  # UserPolicy protects the accounts, ReviewPolicy the reviews. demo_data still resets them.
   DEMO_EMAILS = %w[demo@repboard.com client@repboard.com].freeze
   DEMO_PROFILE_SLUG = "demo".freeze
 
