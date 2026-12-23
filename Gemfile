@@ -17,7 +17,6 @@ gem "dotenv"                          # Load environment variables from .env
 gem "http"                            # Simple HTTP client for APIs
 gem "resend"
 gem "rollbar"                         # Error tracking in production
-gem "appdev_support"                  # Learning helpers (nicer error messages, etc.)
 
 group :development, :test do
   gem "debug", platforms: %i[mri windows], require: "debug/prelude" # Ruby debugger
@@ -32,7 +31,6 @@ group :development do
   gem "better_errors"                 # Better error pages with console
   gem "binding_of_caller"             # Required for better_errors console
   gem "dev_toolbar", "~> 2.1.0"       # Development toolbar
-  gem "draft_generators", "~> 0.0.5"  # Beginner-friendly Rails generators
   gem "haikunator"                    # Generate random names (for databases)
   gem "faker"
   gem "htmlbeautifier"                # Format HTML/ERB files

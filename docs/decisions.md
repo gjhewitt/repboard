@@ -339,3 +339,28 @@ through.
 moved them into one small module instead of copying them. The photo check only runs
 when the photo changes, because Rails validates the whole user on every save, and an
 old photo shouldn't stop someone from changing their password."
+
+## Remove appdev_support instead of moving it to development (2026-12-23)
+
+**Decision:** I removed the `appdev_support` gem and its initializer completely.
+`draft_generators` went with it.
+
+**Alternatives considered:**
+- *Move it to the `:development` group.* This gets it out of production, but the gem
+  changes how Rails works. Code like `reviews.at(0)` would run on my machine and
+  crash in production.
+- *Leave it alone.* Nothing in the app used it, but it was still changing Rails in
+  production. With it loaded, `session.fetch(:missing, "no")` returned `["no"]`
+  instead of `"no"`.
+- *Keep `draft_generators`.* Its controllers call `.at(0)` on relations, which only
+  worked because of `appdev_support`.
+
+**Why:** Development should behave like production. I searched the app and its gems
+and found nothing that needed the gem. My specs run with the test gems loaded, so
+they can't show that production still starts. I also booted the app with production
+settings and only the production gems, before and after the change.
+
+**How I'd say it in an interview:** "The gem changed how Rails itself behaved, and it
+was loading in production. Moving it to development would have made my machine
+different from production, so I removed it. Then I booted the app with only the
+production gems to prove nothing needed it."

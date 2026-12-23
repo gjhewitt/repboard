@@ -53,8 +53,8 @@ avoiding choices that would block them.
 Ruby 3.4.13, Rails 8.1, PostgreSQL, Devise, Bootstrap 5, Hotwire (Turbo + Stimulus),
 Propshaft + importmap-rails, Simple Form, Kaminari, Chartkick/Groupdate, Rollbar
 (production errors), Resend (email). Built from firstdraft's AppDev template; the
-remaining template gems (`appdev_support`, `draft_generators`, `dev_toolbar`,
-`rails_db`) are learning aids, not app logic.
+remaining template gems (`dev_toolbar`, `rails_db`) are development-only tools, not
+app logic.
 
 ## Scope — push back if I drift
 
@@ -228,11 +228,9 @@ inside Puma on Render (`SOLID_QUEUE_IN_PUMA`).
 
 ## Known issues — do not replicate these patterns
 
-1. **`appdev_support` is a top-level gem**, so it loads in production. Move it to
-   `:development` or remove it.
-2. **Inline JS on the client dashboard.** The Share button uses an `onclick`
+1. **Inline JS on the client dashboard.** The Share button uses an `onclick`
    clipboard handler instead of the existing `clipboard_controller.js`.
-3. **Two confirm systems.** Turbo Drive is off in `application.js`, so
+2. **Two confirm systems.** Turbo Drive is off in `application.js`, so
    `turbo_confirm` does nothing unless the form also has `turbo: true` (see the admin
    queue). The client dashboard's Delete uses `data: { confirm: }`, which works
    through rails-ujs. Don't remove rails-ujs or turn Drive on without checking every
