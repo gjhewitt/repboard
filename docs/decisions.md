@@ -364,3 +364,34 @@ settings and only the production gems, before and after the change.
 was loading in production. Moving it to development would have made my machine
 different from production, so I removed it. Then I booted the app with only the
 production gems to prove nothing needed it."
+
+## Send production errors to Rollbar without private data (2026-12-23)
+
+**Decision:** Rollbar reports errors in production only. It gets the error, the route,
+the request id and the user's id. Everything else about the request is dropped. 404s,
+expired forms and malformed requests are ignored. The token lives in Render's settings,
+and the app still starts without it.
+
+**Alternatives considered:**
+- *Remove the gem.* It was installed but never set up, so it did nothing. Without it, I'd
+  only hear about an error if a user told me or I read Render's logs.
+- *Use the gem's default settings.* They send review text, emails, the login cookie and
+  the IP address. Reset tokens get through too, in the header that says which page the
+  user came from.
+- *List the fields to hide.* I'd have to update the list for every new form field. With a
+  list of what's allowed, a new field is private by default.
+- *Ignore every error Rails shows as a 4xx page.* Shorter, but it would also hide
+  `RecordInvalid` and `ParameterMissing`, which probably mean one of my forms is broken.
+- *Use Rollbar's Rails error subscriber for background jobs.* It replaces the normal web
+  reporting, and the gem has an open issue about losing the user and request. One line in
+  `ApplicationJob` covers jobs instead.
+
+**Why:** Rollbar is another company, so it should only get what I need to fix a bug. A
+privacy leak doesn't cause an error, so a spec crashes the app on purpose and checks what
+would be sent. The cost is less detail in each report, but I can look up the request id
+in Render's logs. Ignoring expired forms also means I wouldn't hear about it if that
+check broke for everyone.
+
+**How I'd say it in an interview:** "I listed what's allowed to leave the app instead of
+what to block, so a new form field is private by default. A spec crashes the app and
+checks the report, because a leak wouldn't show up any other way."

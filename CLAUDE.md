@@ -121,7 +121,8 @@ whether it serves the product or just my curiosity:
 ## Deployment
 
 Render free tier (web) + Supabase (Postgres), configured in `render.yaml`. Auto-deploys
-on push to `main`. Render generates its own `SECRET_KEY_BASE`. Production runs with
+on push to `main`. Render generates its own `SECRET_KEY_BASE`. `ROLLBAR_ACCESS_TOKEN` is
+set by hand in Render's dashboard. Production runs with
 `BUNDLE_WITHOUT=development:test`. Free tier has no shell — I run production
 console/rake locally with `DATABASE_URL` pointed at Supabase, for that one command
 only. Claude never does this (see "How to work with me").
@@ -225,6 +226,16 @@ adding or deleting the file is the whole change.
 **Solid stack, no Redis.** `solid_cache` / `solid_queue` / `solid_cable` run off
 Postgres, with separate schema files (`db/cache_schema.rb` etc.). Solid Queue runs
 inside Puma on Render (`SOLID_QUEUE_IN_PUMA`).
+
+**Error reporting.** `config/initializers/rollbar.rb` sends errors to Rollbar, in
+production only. Without `ROLLBAR_ACCESS_TOKEN` it stays quiet and the app still starts.
+Privacy is an allowlist: `:scrub_all` hides every value except the names in
+`scrub_whitelist`, and `transform` keeps only the request's method, route params and
+request id, then removes emails and Postgres `DETAIL` lines from error messages. The
+only thing sent about the user is their id. `error_reporting_spec.rb` checks this. Add a
+name to `scrub_whitelist` only if its value is safe to share. 404s, expired forms and
+malformed requests are ignored. `ApplicationJob` includes `Rollbar::ActiveJob`; a job
+that adds `retry_on` or `discard_on` must call `Rollbar.error` in that block.
 
 ## Known issues — do not replicate these patterns
 
