@@ -107,6 +107,10 @@ whether it serves the product or just my curiosity:
 - Ruby 3.4.13 (matches `.ruby-version`; Render reads that file too).
 - **Bundler must be exactly 2.6.5.** Never run `bundle update --bundler` — RubyGems
   activates the `BUNDLED WITH` version, and Render reads the same line.
+- **`vendor/bundle` needs its own copy of Bundler 2.6.5.** `bundle clean` deletes it
+  and `bundle install` doesn't bring it back. Without it, rspec can't load a new
+  migration and stops with "Migrations are pending". After every `bundle clean`, run
+  `gem install bundler -v 2.6.5 --install-dir vendor/bundle/ruby/3.4.0 --no-document`.
 - Postgres via Homebrew, superuser role matching the macOS username, trust auth on
   the local socket.
 - `.env` is required in development and gitignored via `**/.env*`:
