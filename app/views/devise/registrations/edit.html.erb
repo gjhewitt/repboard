@@ -1,4 +1,4 @@
-<h2>Edit <%= resource_name.to_s.humanize %></h2>
+<h2>Your account</h2>
 
 <% if policy(resource).update? %>
   <%= simple_form_for(resource, as: resource_name, url: registration_path(resource_name), html: { method: :put }) do |f| %>
@@ -31,7 +31,8 @@
 
   <h3>Cancel my account</h3>
 
-  <div>Unhappy? <%= button_to "Cancel my account", registration_path(resource_name), data: { confirm: "Are you sure?", turbo_confirm: "Are you sure?" }, method: :delete %></div>
+  <% delete_warning = "This deletes your account, your links, and every review you've written or received, for good. Are you sure?" %>
+  <div>Unhappy? <%= button_to "Cancel my account", registration_path(resource_name), data: { confirm: delete_warning, turbo_confirm: delete_warning }, method: :delete %></div>
 <% else %>
   <div class="alert alert-info">
     This is a public demo account, so its email and password can't be changed and it can't be deleted.
