@@ -103,6 +103,16 @@ RSpec.describe "Profiles", type: :request do
       expect(response.body).not_to include("not real client feedback")
     end
 
+    it "loads the profile of a freelancer whose name has no English letters" do
+      li_ming = User.create!(email: "liming@example.com", password: "password123",
+                             display_name: "李明", reviewable: true)
+
+      get profile_path(li_ming.slug)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("李明")
+    end
+
     it "shows links oldest first" do
       freelancer.links.create!(label: "Newer link", url: "https://new.example.com", created_at: 1.day.ago)
       freelancer.links.create!(label: "Older link", url: "https://old.example.com", created_at: 2.days.ago)

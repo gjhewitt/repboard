@@ -9,7 +9,8 @@ module Sluggable
 
   def generate_slug
     return if slug.present? || display_name.blank?
-    base_slug = display_name.parameterize
+    # Names like "!!!" or "李明" parameterize to "", which would be a dead link.
+    base_slug = display_name.parameterize.presence || "user"
     self.slug = base_slug
     counter = 1
     while self.class.where(slug: self.slug).where.not(id: id).exists?
