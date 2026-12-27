@@ -54,6 +54,24 @@ RSpec.describe "Dashboards", type: :request do
       expect(response.body).not_to include("Flag as disputed")
       expect(response.body).not_to include("Withdraw flag")
     end
+
+    it "links a freelancer to their own profile" do
+      sign_in freelancer
+
+      get dashboard_path
+
+      link = response.parsed_body.at_css("a[href='#{profile_path(freelancer.slug)}']")
+      expect(link&.text).to eq("View Profile")
+    end
+
+    it "gives the copy button the full profile link" do
+      sign_in freelancer
+
+      get dashboard_path
+
+      source = response.parsed_body.at_css("[data-controller='clipboard'] input[data-clipboard-target='source']")
+      expect(source["value"]).to eq(profile_url(freelancer.slug))
+    end
   end
 
   describe "GET /client-dashboard" do
@@ -93,6 +111,29 @@ RSpec.describe "Dashboards", type: :request do
 
       expect(response.body).to include("Great work, delivered on time.")
       expect(response.body).not_to include("Delete")
+    end
+
+    it "gives each Share button its own freelancer's full profile link" do
+      other_freelancer = User.create!(email: "other@example.com", password: "password123",
+                                      display_name: "Other Freelancer", reviewable: true)
+      Review.create!(reviewer: client, reviewee: freelancer, stars: 5, body: "Great work, delivered on time.")
+      Review.create!(reviewer: client, reviewee: other_freelancer, stars: 4, body: "Good work, a little late.")
+      sign_in client
+
+      get client_dashboard_path
+
+      share_buttons = response.parsed_body.css("[data-controller='clipboard']")
+      links = share_buttons.map { |share| share.at_css("input[data-clipboard-target='source']")["value"] }
+      expect(links).to contain_exactly(profile_url(freelancer.slug), profile_url(other_freelancer.slug))
+    end
+
+    it "has no inline JavaScript" do
+      Review.create!(reviewer: client, reviewee: freelancer, stars: 5, body: "Great work, delivered on time.")
+      sign_in client
+
+      get client_dashboard_path
+
+      expect(response.parsed_body.css("[onclick], [onmouseover], [onmouseout]")).to be_empty
     end
   end
 end

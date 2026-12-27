@@ -5,7 +5,7 @@
 
         <div class="card shadow-sm mb-4" style="border-top: 4px solid #028090;">
           <div class="card-body">
-            <div class="d-flex justify-content-between align-items-center">
+            <div class="d-flex flex-wrap gap-3 justify-content-between align-items-center">
               <div>
                 <h1 class="fw-bold mb-1">My Dashboard</h1>
                 <p class="text-muted mb-0">
@@ -14,16 +14,19 @@
                 </p>
               </div>
 
-              <div data-controller="clipboard">
-                <input type="hidden"
-                       data-clipboard-target="source"
-                       value="<%= request.base_url %>/profile/<%= current_user.slug %>">
-                <button class="btn btn-sm"
-                        style="background-color: #028090; border-color: #028090; color: white;"
-                        data-action="click->clipboard#copy"
-                        data-clipboard-target="button">
-                  Copy Profile Link
-                </button>
+              <div class="d-flex gap-2">
+                <%= link_to "View Profile", profile_path(current_user.slug), class: "btn btn-sm", style: "border: 1px solid #028090; color: #028090; background: white;" %>
+                <div data-controller="clipboard">
+                  <input type="hidden"
+                         data-clipboard-target="source"
+                         value="<%= profile_url(current_user.slug) %>">
+                  <button class="btn btn-sm"
+                          style="background-color: #028090; border-color: #028090; color: white;"
+                          data-action="click->clipboard#copy"
+                          data-clipboard-target="button">
+                    Copy Profile Link
+                  </button>
+                </div>
               </div>
             </div>
           </div>

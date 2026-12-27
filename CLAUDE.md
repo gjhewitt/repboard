@@ -254,9 +254,7 @@ accounts use that domain and I don't own it.
 
 ## Known issues — do not replicate these patterns
 
-1. **Inline JS on the client dashboard.** The Share button uses an `onclick`
-   clipboard handler instead of the existing `clipboard_controller.js`.
-2. **Two confirm systems.** Turbo Drive is off in `application.js`, so
+1. **Two confirm systems.** Turbo Drive is off in `application.js`, so
    `turbo_confirm` does nothing unless the form also has `turbo: true` (see the admin
    queue). The client dashboard's Delete uses `data: { confirm: }`, which works
    through rails-ujs. Don't remove rails-ujs or turn Drive on without checking every

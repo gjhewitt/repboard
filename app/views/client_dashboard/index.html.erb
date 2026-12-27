@@ -24,12 +24,15 @@
                     <small class="text-muted"><%= review.created_at.strftime("%B %d, %Y") %></small>
                   </div>
                   <div class="d-flex gap-2">
-                    <button
-                      class="btn btn-sm"
-                      style="border: 1px solid #028090; color: #028090; background: white;"
-                      onmouseover="this.style.backgroundColor='#028090'; this.style.color='white';"
-                      onmouseout="this.style.backgroundColor='white'; this.style.color='#028090';"
-                      onclick="navigator.clipboard.writeText('<%= profile_url(review.reviewee.slug) %>').then(() => { this.textContent = '✓ Copied!'; setTimeout(() => { this.textContent = 'Share'; }, 2000); })">Share</button>
+                    <div data-controller="clipboard">
+                      <input type="hidden"
+                             data-clipboard-target="source"
+                             value="<%= profile_url(review.reviewee.slug) %>">
+                      <button class="btn btn-sm"
+                              style="border: 1px solid #028090; color: #028090; background: white;"
+                              data-action="click->clipboard#copy"
+                              data-clipboard-target="button">Share</button>
+                    </div>
                     <% if policy(review).destroy? %>
                       <%= button_to "Delete", review_path(review.id), method: :delete, class: "btn btn-outline-danger btn-sm", data: { confirm: "Are you sure?" } %>
                     <% end %>
