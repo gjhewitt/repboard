@@ -395,3 +395,34 @@ check broke for everyone.
 **How I'd say it in an interview:** "I listed what's allowed to leave the app instead of
 what to block, so a new form field is private by default. A spec crashes the app and
 checks the report, because a leak wouldn't show up any other way."
+
+## Catch reset email errors instead of sending in the background (2026-12-27)
+
+**Decision:** The reset email is sent while the visitor waits. If Resend refuses or can't
+be reached, `Users::PasswordsController` catches the error and shows the same message as
+always. The Rollbar gem reports it.
+
+**Alternatives considered:**
+- *Send it in the background with Solid Queue.* The visitor wouldn't wait, and a failed
+  email couldn't crash the page. But the job would hold the real reset token. By default
+  Rails prints a job's details in the logs, and Solid Queue keeps finished jobs in the
+  database. A reset token works like a temporary password, so I'd have to protect it in
+  both places.
+- *Catch only `Resend::Error`.* It misses timeouts and lost connections, which raise
+  different errors.
+- *Catch every error.* It would also hide bugs in my own code behind a friendly message.
+- *Call `Rollbar.error` in the controller.* I did this first. The Rollbar gem already
+  reports mail errors, so every failure was reported twice.
+- *Wait until I have a domain.* The page would keep crashing for real accounts, which
+  also shows who has one.
+
+**Why:** Without a domain, Resend only delivers to my own address, so most sends will fail
+for now. Trying again later wouldn't help, and retries are a main reason to use a
+background job. The costs: the visitor waits for Resend, for up to a minute if it hangs.
+A real account also takes slightly longer than an unknown email, so the speed is still a
+small hint. Sign-up still says when an email is taken. I'd look at this again once email
+reaches everyone.
+
+**How I'd say it in an interview:** "A background job would have stored the reset token in
+my database and logs. Sending it during the request was simpler and kept the token out of
+both. I only catch errors that mean the email couldn't be sent, so real bugs still show up."
