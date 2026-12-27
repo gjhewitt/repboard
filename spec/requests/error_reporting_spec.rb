@@ -71,6 +71,24 @@ RSpec.describe "Error reporting", type: :request do
     expect(reports.first).not_to include("new-password")
   end
 
+  it "leaves out emails and the reset token when a reset email can't be sent" do
+    refusal = { statusCode: 403, message: "You can only send testing emails to your own email address (owner@example.com)." }
+    stub_request(:post, "https://api.resend.com/emails")
+      .to_return(status: 403, body: refusal.to_json, headers: { "Content-Type" => "application/json" })
+    allow(Devise::Mailer).to receive(:delivery_method).and_return(:resend)
+    allow(Resend).to receive(:api_key).and_return("fake-key")
+    allow(Devise.token_generator).to receive(:generate).and_return([ "secret-token", "hashed-token" ])
+
+    post user_password_path, params: { user: { email: freelancer.email } }
+
+    expect(reports.size).to eq(1)
+
+    expect(report["body"]["trace"]["exception"]["class"]).to eq("Resend::Error")
+    expect(reports.first).not_to include("secret-token")
+    expect(reports.first).not_to include("owner@example.com")
+    expect(reports.first).not_to include(freelancer.email)
+  end
+
   it "leaves out emails, even when a database error repeats one" do
     allow_any_instance_of(User).to receive(:save).and_raise(
       ActiveRecord::RecordNotUnique, "duplicate key value\nDETAIL:  Key (email)=(new@example.com) already exists."

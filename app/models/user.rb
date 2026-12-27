@@ -70,6 +70,12 @@ class User < ApplicationRecord
     reviewable? && (email == "demo@repboard.com" || email.match?(/\Ademo\.freelancer\.\d+@repboard\.com\z/))
   end
 
+  # demo_data's accounts use @repboard.com, a domain I don't own. A reset link sent
+  # there could reach a stranger, so none is ever made. If I buy the domain, revisit this.
+  def send_reset_password_instructions
+    super unless email.end_with?("@repboard.com")
+  end
+
   def average_rating
     public_reviews.average(:stars)&.round(1)
   end
