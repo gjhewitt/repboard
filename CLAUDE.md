@@ -171,8 +171,9 @@ instead (see `Review#flag`).
 
 **Slugs via a concern.** `Sluggable` generates a unique `parameterize`d slug from
 `display_name` on create only, and only when no slug was given, so renaming keeps
-shared profile links stable. Profiles live at `/profile/:slug` and only resolve
-for `User.freelancers`. The demo account's slug is set by `demo_data`.
+shared profile links stable. A name with no English letters or numbers ("李明",
+"!!!") gets `user`, then `user-1`. Profiles live at `/profile/:slug` and only
+resolve for `User.freelancers`. The demo account's slug is set by `demo_data`.
 
 **Profile links.** Up to `User::MAX_LINKS` (5) per user, oldest first, edited on
 `/settings` through nested attributes. The cap is a custom validation on `User`
