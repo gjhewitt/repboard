@@ -125,8 +125,8 @@ whether it serves the product or just my curiosity:
 ## Deployment
 
 Render free tier (web) + Supabase (Postgres), configured in `render.yaml`. Auto-deploys
-on push to `main`. Render generates its own `SECRET_KEY_BASE`. `ROLLBAR_ACCESS_TOKEN` is
-set by hand in Render's dashboard. Production runs with
+on push to `main`. Render generates its own `SECRET_KEY_BASE`. `ROLLBAR_ACCESS_TOKEN` and
+`RESEND_API_KEY` are set by hand in Render's dashboard. Production runs with
 `BUNDLE_WITHOUT=development:test`. Free tier has no shell — I run production
 console/rake locally with `DATABASE_URL` pointed at Supabase, for that one command
 only. Claude never does this (see "How to work with me").
@@ -240,6 +240,16 @@ only thing sent about the user is their id. `error_reporting_spec.rb` checks thi
 name to `scrub_whitelist` only if its value is safe to share. 404s, expired forms and
 malformed requests are ignored. `ApplicationJob` includes `Rollbar::ActiveJob`; a job
 that adds `retry_on` or `discard_on` must call `Rollbar.error` in that block.
+
+**Password reset email.** Without a domain, Resend only sends from
+`onboarding@resend.dev`, and only to my own Resend address. Set `MAIL_FROM` to change the
+sender once there's a domain. `config.paranoid` is on, so every request shows the same
+message (`devise.passwords.send_paranoid_instructions`), worded for that limit.
+`Users::PasswordsController` rescues only errors that mean the email couldn't be sent and
+shows that same message. The Rollbar gem already reports mail errors, so don't call
+`Rollbar.error` there too, and don't widen it to a bare `rescue`.
+`User#send_reset_password_instructions` skips every `@repboard.com` address: the demo
+accounts use that domain and I don't own it.
 
 ## Known issues — do not replicate these patterns
 
