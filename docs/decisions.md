@@ -426,3 +426,20 @@ reaches everyone.
 **How I'd say it in an interview:** "A background job would have stored the reset token in
 my database and logs. Sending it during the request was simpler and kept the token out of
 both. I only catch errors that mean the email couldn't be sent, so real bugs still show up."
+
+## Let clients write references without an account (2026-12-28)
+
+**Decision:** The client opens a private link from their email and writes the reference.
+They never sign up.
+
+**Alternatives considered:**
+- *Require an account first and make it optional later.* I'd build the same flow twice,
+  and each extra step means fewer references.
+- *Let the freelancer send the link.* They could open it and write their own reference.
+
+**Why:** RepBoard emails the link straight to the client, so using it shows they can read
+that inbox. It doesn't prove who they are. A freelancer could still invite an email address
+they own. That's why RepBoard says "invited" and never "verified".
+
+**How I'd say it in an interview:** "The emailed link does the job of a login for one task,
+so I didn't make clients create an account they'd use once."
