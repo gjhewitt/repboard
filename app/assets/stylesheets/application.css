@@ -78,6 +78,12 @@
   font-size: 1.6rem;
 }
 
+/* The Freelancer and Client boxes on sign up. Grey until picked, then teal. */
+.role-option {
+  --bs-btn-active-bg: var(--brand);
+  --bs-btn-active-border-color: var(--brand);
+}
+
 [data-star-rating-target="star"] {
   color: gray;
   font-size: 2em;
