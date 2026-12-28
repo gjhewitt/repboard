@@ -11,6 +11,64 @@
 
 @import "custom-image.css";
 
+/* RepBoard's colors. Change one here and it changes everywhere it's used.
+   Each name says what the color is for, not what it looks like. */
+:root {
+  --brand: #028090;
+  --brand-hover: color-mix(in srgb, var(--brand) 85%, black);
+  --accent: #02C39A;
+  --accent-hover: color-mix(in srgb, var(--accent) 85%, black);
+  --ink: #0D1B2A;
+  --page-bg: #F0F9F9;
+}
+
+/* Bootstrap's own buttons in RepBoard's colors. Bootstrap writes its blue inside each
+   button class, so changing --bs-primary alone wouldn't reach them. */
+.btn-primary {
+  --bs-btn-bg: var(--brand);
+  --bs-btn-border-color: var(--brand);
+  --bs-btn-hover-bg: var(--brand-hover);
+  --bs-btn-hover-border-color: var(--brand-hover);
+  --bs-btn-active-bg: var(--brand-hover);
+  --bs-btn-active-border-color: var(--brand-hover);
+  --bs-btn-disabled-bg: var(--brand);
+  --bs-btn-disabled-border-color: var(--brand);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--brand);
+  --bs-btn-border-color: var(--brand);
+  --bs-btn-hover-bg: var(--brand);
+  --bs-btn-hover-border-color: var(--brand);
+  --bs-btn-active-bg: var(--brand-hover);
+  --bs-btn-active-border-color: var(--brand-hover);
+  --bs-btn-disabled-color: var(--brand);
+  --bs-btn-disabled-border-color: var(--brand);
+}
+
+.btn-primary,
+.btn-outline-primary {
+  --bs-btn-focus-box-shadow: 0 0 0 2px white, 0 0 0 5px var(--brand);
+}
+
+/* The green Sign Up button. Dark text, because white on this green is only 2.26 to 1. */
+.btn-accent {
+  --bs-btn-color: var(--ink);
+  --bs-btn-bg: var(--accent);
+  --bs-btn-border-color: var(--accent);
+  --bs-btn-hover-color: var(--ink);
+  --bs-btn-hover-bg: var(--accent-hover);
+  --bs-btn-hover-border-color: var(--accent-hover);
+  --bs-btn-active-color: var(--ink);
+  --bs-btn-active-bg: var(--accent-hover);
+  --bs-btn-active-border-color: var(--accent-hover);
+  --bs-btn-focus-box-shadow: 0 0 0 2px var(--brand), 0 0 0 5px white;
+}
+
+.bg-brand {
+  background-color: var(--brand);
+}
+
 [data-star-rating-target="star"] {
   color: gray;
   font-size: 2em;
