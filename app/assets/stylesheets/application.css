@@ -69,6 +69,15 @@
   background-color: var(--brand);
 }
 
+.page-bg {
+  background-color: var(--page-bg);
+}
+
+/* The emoji above each "Why RepBoard?" card. */
+.feature-icon {
+  font-size: 1.6rem;
+}
+
 [data-star-rating-target="star"] {
   color: gray;
   font-size: 2em;
