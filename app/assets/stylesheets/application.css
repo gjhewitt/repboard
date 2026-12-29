@@ -68,7 +68,9 @@
   background-color: var(--brand);
 }
 
-.page-bg {
+/* The page color goes here and not in --bs-body-bg. Bootstrap's cards and text boxes
+   use that variable too, so they would stop being white. */
+body {
   background-color: var(--page-bg);
 }
 
