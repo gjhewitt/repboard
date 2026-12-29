@@ -200,7 +200,7 @@ changes, so an old value can't block a password change. The profile uses a plain
 - A review can be flagged once: withdrawing keeps `flagged_at`, so no re-flag cycling.
 - Flagged reviews **stay public**, labeled "disputed", and **still count** in the
   average. `Review.visible` (published + flagged) and `User#public_reviews` drive the
-  public profile, `average_rating`, and `review_count`.
+  public profile, `average_rating`, `review_count`, and the dashboard chart.
 - Only an admin decides, and only on a flagged review, at `/admin/reviews` (oldest
   flag first). Hide → `hidden` (gone from the profile and ratings); Restore →
   `published` with `flagged_at` kept, so it can't be re-flagged. The decision is final.
