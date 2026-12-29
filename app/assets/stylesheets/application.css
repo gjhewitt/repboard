@@ -94,6 +94,16 @@
   border-left: 4px solid var(--brand) !important;
 }
 
+/* Teal text. It needs !important because Bootstrap's link hover color is stronger
+   than a single class, and would turn these links blue. */
+.text-brand {
+  color: var(--brand) !important;
+}
+
+.text-ink {
+  color: var(--ink);
+}
+
 /* The round profile photo, or the first letter of the name when there's no photo. */
 .avatar {
   width: 80px;
