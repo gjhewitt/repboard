@@ -1,0 +1,16 @@
+<%# locals: (title:, width: "col-md-5") %>
+<div class="container-fluid py-5 min-vh-100">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="<%= width %>">
+        <div class="card shadow-sm">
+          <div class="card-body p-4">
+            <h1 class="card-title h2 fw-bold text-center mb-4"><%= title %></h1>
+
+            <%= yield %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

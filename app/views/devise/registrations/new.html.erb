@@ -1,80 +1,68 @@
-<div class="container-fluid py-5 min-vh-100">
-  <div class="container">
-    <div class="row justify-content-center">
-      <div class="col-md-6">
-        <div class="card shadow-sm">
-          <div class="card-body p-4">
-            <h2 class="card-title text-center mb-4">Create Your Account</h2>
+<%= render layout: "devise/shared/card", locals: { title: "Create Your Account", width: "col-md-6" } do %>
+  <%= simple_form_for(resource, as: resource_name, url: registration_path(resource_name)) do |f| %>
+    <%= f.error_notification class: "alert alert-danger" %>
 
-            <%= simple_form_for(resource, as: resource_name, url: registration_path(resource_name)) do |f| %>
-              <%= f.error_notification class: "alert alert-danger" %>
+    <div class="mb-3">
+      <%= f.input :display_name,
+                  required: true,
+                  label: "Your Name",
+                  input_html: { class: "form-control" } %>
+    </div>
 
-              <div class="mb-3">
-                <%= f.input :display_name,
-                            required: true,
-                            label: "Your Name",
-                            input_html: { class: "form-control" } %>
-              </div>
-
-              <div class="mb-3">
-                <label class="form-label">I am a...</label>
-                <div class="d-flex gap-3">
-                  <div class="flex-fill">
-                    <input type="radio" name="user[reviewable]" id="role_freelancer" value="1" class="btn-check" autocomplete="off">
-                    <label class="btn btn-outline-secondary role-option w-100" for="role_freelancer">
-                      💼 Freelancer
-                      <small class="d-block">I want to collect reviews</small>
-                    </label>
-                  </div>
-                  <div class="flex-fill">
-                    <input type="radio" name="user[reviewable]" id="role_client" value="0" class="btn-check" autocomplete="off">
-                    <label class="btn btn-outline-secondary role-option w-100" for="role_client">
-                      🏢 Client
-                      <small class="d-block">I want to leave reviews</small>
-                    </label>
-                  </div>
-                </div>
-              </div>
-
-              <div class="mb-3">
-                <%= f.input :bio,
-                            as: :text,
-                            label: "Short bio (optional)",
-                            required: false,
-                            input_html: { class: "form-control", rows: 3 } %>
-              </div>
-
-              <div class="mb-3">
-                <%= f.input :email,
-                            required: true,
-                            autofocus: true,
-                            input_html: { autocomplete: "email", class: "form-control" } %>
-              </div>
-
-              <div class="mb-3">
-                <%= f.input :password,
-                            required: true,
-                            hint: ("#{@minimum_password_length} characters minimum" if @minimum_password_length),
-                            input_html: { autocomplete: "new-password", class: "form-control" } %>
-              </div>
-
-              <div class="mb-3">
-                <%= f.input :password_confirmation,
-                            required: true,
-                            input_html: { autocomplete: "new-password", class: "form-control" } %>
-              </div>
-
-              <div class="d-grid mt-4">
-                <%= f.button :submit, "Sign Up", class: "btn btn-primary btn-lg" %>
-              </div>
-            <% end %>
-
-            <div class="text-center mt-3">
-              <%= render "devise/shared/links" %>
-            </div>
-          </div>
+    <div class="mb-3">
+      <label class="form-label">I am a...</label>
+      <div class="d-flex gap-3">
+        <div class="flex-fill">
+          <input type="radio" name="user[reviewable]" id="role_freelancer" value="1" class="btn-check" autocomplete="off">
+          <label class="btn btn-outline-secondary role-option w-100" for="role_freelancer">
+            💼 Freelancer
+            <small class="d-block">I want to collect reviews</small>
+          </label>
+        </div>
+        <div class="flex-fill">
+          <input type="radio" name="user[reviewable]" id="role_client" value="0" class="btn-check" autocomplete="off">
+          <label class="btn btn-outline-secondary role-option w-100" for="role_client">
+            🏢 Client
+            <small class="d-block">I want to leave reviews</small>
+          </label>
         </div>
       </div>
     </div>
+
+    <div class="mb-3">
+      <%= f.input :bio,
+                  as: :text,
+                  label: "Short bio (optional)",
+                  required: false,
+                  input_html: { class: "form-control", rows: 3 } %>
+    </div>
+
+    <div class="mb-3">
+      <%= f.input :email,
+                  required: true,
+                  autofocus: true,
+                  input_html: { autocomplete: "email", class: "form-control" } %>
+    </div>
+
+    <div class="mb-3">
+      <%= f.input :password,
+                  required: true,
+                  hint: ("#{@minimum_password_length} characters minimum" if @minimum_password_length),
+                  input_html: { autocomplete: "new-password", class: "form-control" } %>
+    </div>
+
+    <div class="mb-3">
+      <%= f.input :password_confirmation,
+                  required: true,
+                  input_html: { autocomplete: "new-password", class: "form-control" } %>
+    </div>
+
+    <div class="d-grid mt-4">
+      <%= f.button :submit, "Sign Up", class: "btn btn-primary btn-lg" %>
+    </div>
+  <% end %>
+
+  <div class="text-center mt-3">
+    <%= render "devise/shared/links" %>
   </div>
-</div>
+<% end %>
