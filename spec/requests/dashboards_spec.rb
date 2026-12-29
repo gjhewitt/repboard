@@ -102,6 +102,18 @@ RSpec.describe "Dashboards", type: :request do
 
       expect(response.body).to include("Rating Over Time")
     end
+
+    it "says no reviews match when a star filter finds nothing" do
+      Review.create!(reviewer: client, reviewee: freelancer, stars: 5, body: "Great work, delivered on time.")
+      sign_in freelancer
+
+      get dashboard_path(stars: 1)
+
+      expect(response.body).to include("No reviews with that rating")
+      expect(response.body).not_to include("No reviews yet")
+      links_to_dashboard = response.parsed_body.css("a[href='#{dashboard_path}']").map(&:text)
+      expect(links_to_dashboard).to include("Show all reviews")
+    end
   end
 
   describe "GET /client-dashboard" do

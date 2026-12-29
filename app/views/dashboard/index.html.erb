@@ -104,7 +104,12 @@
         <% else %>
           <div class="card shadow-sm">
             <div class="card-body text-center text-muted py-5">
-              <p class="mb-0">No reviews yet. Share your profile to start collecting feedback!</p>
+              <% if params[:stars].present? %>
+                <p class="mb-2">No reviews with that rating.</p>
+                <%= link_to "Show all reviews", dashboard_path %>
+              <% else %>
+                <p class="mb-0">No reviews yet. Share your profile to start collecting feedback!</p>
+              <% end %>
             </div>
           </div>
         <% end %>
