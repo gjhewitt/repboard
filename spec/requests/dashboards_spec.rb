@@ -72,6 +72,36 @@ RSpec.describe "Dashboards", type: :request do
       source = response.parsed_body.at_css("[data-controller='clipboard'] input[data-clipboard-target='source']")
       expect(source["value"]).to eq(profile_url(freelancer.slug))
     end
+
+    it "leaves out the rating chart when there are no reviews" do
+      sign_in freelancer
+
+      get dashboard_path
+
+      expect(response.body).not_to include("Rating Over Time")
+      expect(response.body).to include("No reviews yet")
+    end
+
+    it "leaves out the rating chart when an admin hid the only review" do
+      review = Review.create!(reviewer: client, reviewee: freelancer, stars: 1, body: "Never worked with this person.")
+      review.flag("not_a_client")
+      review.hide
+      sign_in freelancer
+
+      get dashboard_path
+
+      expect(response.body).not_to include("Rating Over Time")
+      expect(response.body).to include("Hidden by admin")
+    end
+
+    it "shows the rating chart when there is a published review" do
+      Review.create!(reviewer: client, reviewee: freelancer, stars: 5, body: "Great work, delivered on time.")
+      sign_in freelancer
+
+      get dashboard_path
+
+      expect(response.body).to include("Rating Over Time")
+    end
   end
 
   describe "GET /client-dashboard" do

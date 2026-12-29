@@ -11,7 +11,7 @@ class DashboardController < ApplicationController
 
     @reviews = @reviews.page(params[:page]).per(10)
 
-    @chart_data = current_user.reviews_received
+    @chart_data = current_user.public_reviews
                               .group_by_month(:created_at)
                               .average(:stars)
   end
