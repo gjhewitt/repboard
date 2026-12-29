@@ -12,12 +12,13 @@
 /* RepBoard's colors. Change one here and it changes everywhere it's used.
    Each name says what the color is for, not what it looks like. */
 :root {
-  --brand: #028090;
+  --brand: #0B5C60;
   --brand-hover: color-mix(in srgb, var(--brand) 85%, black);
-  --accent: #02C39A;
+  --accent: #FFC857;
   --accent-hover: color-mix(in srgb, var(--accent) 85%, black);
-  --ink: #0D1B2A;
-  --page-bg: #F0F9F9;
+  --ink: #102A2B;
+  --soft: #4A5F5E;
+  --page-bg: #EEF3F1;
 }
 
 /* Bootstrap's own buttons in RepBoard's colors. Bootstrap writes its blue inside each
