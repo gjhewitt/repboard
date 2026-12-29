@@ -227,12 +227,18 @@ real query (`public_reviews.count`), not the cached column.
 **Frontend.** Server-rendered ERB + Bootstrap 5 + Stimulus, no SPA. Controllers in
 `app/javascript/controllers` are auto-registered by `eagerLoadControllersFrom` —
 adding or deleting the file is the whole change.
-Colors live once, as CSS variables at the top of `application.css`, named by their job
-(`--brand`, `--accent`). `btn-primary` and `btn-outline-primary` are Bootstrap's own
-classes pointed at those variables, so they're teal, not blue. No inline styles: they
-beat the stylesheet, so they block hover colors. The one hex left in a view is the
-dashboard chart's, because a canvas can't read CSS variables. Keep it the same as
-`--brand`.
+Colors live once, as CSS variables at the top of `application.css`, named by their job.
+`--brand` is for buttons and links, `--ink` for text and `--soft` for quieter text.
+`--accent` is only for stars, and badges later: it's too light for text or buttons on
+white. Bootstrap's own classes and variables point at these, so `btn-primary` and links
+are teal, not blue. The page color is set on `body`, not in `--bs-body-bg`, which cards
+and text boxes also use. Red buttons only mean removing something. No inline styles: they
+beat the stylesheet, so they block hover colors. When `--brand` changes, two copies need
+changing by hand: the dashboard chart's hex, because a canvas can't read CSS variables,
+and the `--bs-link-*-rgb` numbers in `application.css`.
+Fonts come from Google Fonts, loaded in the layout: Bricolage Grotesque (700) for
+headings, Figtree (400 and 700) for everything else. To use another weight, add it to
+that link first.
 
 **Solid stack, no Redis.** `solid_cache` / `solid_queue` / `solid_cable` run off
 Postgres, with separate schema files (`db/cache_schema.rb` etc.). Solid Queue runs

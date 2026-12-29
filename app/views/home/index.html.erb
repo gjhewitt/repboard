@@ -1,4 +1,4 @@
-<div class="container-fluid py-5 page-bg">
+<div class="container-fluid py-5">
   <div class="container">
     <div class="row justify-content-center text-center mb-5">
       <div class="col-lg-8">
@@ -8,7 +8,7 @@
           <%= link_to "Get Started Free", new_user_registration_path, class: "btn btn-primary btn-lg mt-3" %>
         <% end %>
         <%# demo_data sets this slug on every run. The link and the task share one constant. %>
-        <%= link_to "See a demo profile", profile_path(User::DEMO_PROFILE_SLUG), class: "btn btn-lg btn-outline-secondary mt-3 ms-2" %>
+        <%= link_to "See a demo profile", profile_path(User::DEMO_PROFILE_SLUG), class: "btn btn-lg btn-outline-primary mt-3 ms-2" %>
       </div>
     </div>
   </div>

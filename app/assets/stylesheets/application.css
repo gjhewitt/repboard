@@ -12,12 +12,12 @@
 /* RepBoard's colors. Change one here and it changes everywhere it's used.
    Each name says what the color is for, not what it looks like. */
 :root {
-  --brand: #028090;
+  --brand: #0B5C60;
   --brand-hover: color-mix(in srgb, var(--brand) 85%, black);
-  --accent: #02C39A;
-  --accent-hover: color-mix(in srgb, var(--accent) 85%, black);
-  --ink: #0D1B2A;
-  --page-bg: #F0F9F9;
+  --accent: #FFC857;
+  --ink: #102A2B;
+  --soft: #4A5F5E;
+  --page-bg: #EEF3F1;
 }
 
 /* Bootstrap's own buttons in RepBoard's colors. Bootstrap writes its blue inside each
@@ -49,26 +49,43 @@
   --bs-btn-focus-box-shadow: 0 0 0 2px white, 0 0 0 5px var(--brand);
 }
 
-/* The green Sign Up button. Dark text, because white on this green is only 2.26 to 1. */
-.btn-accent {
-  --bs-btn-color: var(--ink);
-  --bs-btn-bg: var(--accent);
-  --bs-btn-border-color: var(--accent);
-  --bs-btn-hover-color: var(--ink);
-  --bs-btn-hover-bg: var(--accent-hover);
-  --bs-btn-hover-border-color: var(--accent-hover);
-  --bs-btn-active-color: var(--ink);
-  --bs-btn-active-bg: var(--accent-hover);
-  --bs-btn-active-border-color: var(--accent-hover);
-  --bs-btn-focus-box-shadow: 0 0 0 2px var(--brand), 0 0 0 5px white;
-}
-
 .bg-brand {
   background-color: var(--brand);
 }
 
-.page-bg {
+/* The page color goes here and not in --bs-body-bg. Bootstrap's cards and text boxes
+   use that variable too, so they would stop being white. */
+body {
   background-color: var(--page-bg);
+  font-family: "Figtree", system-ui, sans-serif;
+}
+
+h1, h2, h3, h4, h5, h6,
+.navbar-brand {
+  font-family: "Bricolage Grotesque", system-ui, sans-serif;
+  font-weight: 700;
+}
+
+/* Bootstrap's text and links in RepBoard's colors. The two link colors have to be typed
+   as numbers. Keep them the same as --brand and --brand-hover. */
+:root {
+  --bs-body-color: var(--ink);
+  --bs-secondary-color: var(--soft);
+  --bs-link-color-rgb: 11, 92, 96;
+  --bs-link-hover-color-rgb: 9, 78, 82;
+}
+
+/* The glow on a selected form field. Bootstrap types its blue inside these classes. */
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 0.25rem color-mix(in srgb, var(--brand) 25%, transparent);
+}
+
+.form-check-input:checked {
+  background-color: var(--brand);
+  border-color: var(--brand);
 }
 
 /* The emoji above each "Why RepBoard?" card. */
@@ -93,7 +110,7 @@
 }
 
 /* Teal text. It needs !important because Bootstrap's link hover color is stronger
-   than a single class, and would turn these links blue. */
+   than a single class, and would darken these links. */
 .text-brand {
   color: var(--brand) !important;
 }
@@ -122,5 +139,5 @@
 }
 
 [data-star-rating-target="star"].selected {
-  color:gold;
+  color: var(--accent);
 }
