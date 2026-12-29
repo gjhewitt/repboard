@@ -72,6 +72,13 @@
    use that variable too, so they would stop being white. */
 body {
   background-color: var(--page-bg);
+  font-family: "Figtree", system-ui, sans-serif;
+}
+
+h1, h2, h3, h4, h5, h6,
+.navbar-brand {
+  font-family: "Bricolage Grotesque", system-ui, sans-serif;
+  font-weight: 700;
 }
 
 /* Bootstrap's text and links in RepBoard's colors. The two link colors have to be typed
@@ -95,6 +102,7 @@ body {
   background-color: var(--brand);
   border-color: var(--brand);
 }
+
 /* The emoji above each "Why RepBoard?" card. */
 .feature-icon {
   font-size: 1.6rem;
@@ -146,5 +154,5 @@ body {
 }
 
 [data-star-rating-target="star"].selected {
-  color:gold;
+  color: gold;
 }
