@@ -15,7 +15,6 @@
   --brand: #0B5C60;
   --brand-hover: color-mix(in srgb, var(--brand) 85%, black);
   --accent: #FFC857;
-  --accent-hover: color-mix(in srgb, var(--accent) 85%, black);
   --ink: #102A2B;
   --soft: #4A5F5E;
   --page-bg: #EEF3F1;
@@ -48,20 +47,6 @@
 .btn-primary,
 .btn-outline-primary {
   --bs-btn-focus-box-shadow: 0 0 0 2px white, 0 0 0 5px var(--brand);
-}
-
-/* The green Sign Up button. Dark text, because white on this green is only 2.26 to 1. */
-.btn-accent {
-  --bs-btn-color: var(--ink);
-  --bs-btn-bg: var(--accent);
-  --bs-btn-border-color: var(--accent);
-  --bs-btn-hover-color: var(--ink);
-  --bs-btn-hover-bg: var(--accent-hover);
-  --bs-btn-hover-border-color: var(--accent-hover);
-  --bs-btn-active-color: var(--ink);
-  --bs-btn-active-bg: var(--accent-hover);
-  --bs-btn-active-border-color: var(--accent-hover);
-  --bs-btn-focus-box-shadow: 0 0 0 2px var(--brand), 0 0 0 5px white;
 }
 
 .bg-brand {
@@ -125,7 +110,7 @@ h1, h2, h3, h4, h5, h6,
 }
 
 /* Teal text. It needs !important because Bootstrap's link hover color is stronger
-   than a single class, and would turn these links blue. */
+   than a single class, and would darken these links. */
 .text-brand {
   color: var(--brand) !important;
 }
@@ -154,5 +139,5 @@ h1, h2, h3, h4, h5, h6,
 }
 
 [data-star-rating-target="star"].selected {
-  color: gold;
+  color: var(--accent);
 }
