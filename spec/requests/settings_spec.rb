@@ -15,6 +15,14 @@ RSpec.describe "Settings", type: :request do
     expect(freelancer.reload.display_name).to eq("New Name")
   end
 
+  it "shows the success message once after saving" do
+    sign_in freelancer
+
+    patch settings_path, params: { user: { display_name: "New Name" } }
+    follow_redirect!
+
+    expect(response.body.scan("Profile updated!").size).to eq(1)
+  end
 
   it "does not let the demo account change its settings" do
     demo = User.create!(email: "demo@repboard.com", password: "password123",
