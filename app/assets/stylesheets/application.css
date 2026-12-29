@@ -17,6 +17,7 @@
   --accent: #FFC857;
   --ink: #102A2B;
   --soft: #4A5F5E;
+  --error: #B02A37;
   --page-bg: #EEF3F1;
 }
 
@@ -86,6 +87,23 @@ h1, h2, h3, h4, h5, h6,
 .form-check-input:checked {
   background-color: var(--brand);
   border-color: var(--brand);
+}
+
+/* simple_form puts each hint and error in a <span> next to its text box. This moves them
+   to their own line below it. */
+.hint,
+.error {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+}
+
+.hint {
+  color: var(--soft);
+}
+
+.error {
+  color: var(--error);
 }
 
 /* The emoji above each "Why RepBoard?" card. */

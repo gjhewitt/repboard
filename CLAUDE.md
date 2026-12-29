@@ -228,7 +228,8 @@ real query (`public_reviews.count`), not the cached column.
 `app/javascript/controllers` are auto-registered by `eagerLoadControllersFrom` —
 adding or deleting the file is the whole change.
 Colors live once, as CSS variables at the top of `application.css`, named by their job.
-`--brand` is for buttons and links, `--ink` for text and `--soft` for quieter text.
+`--brand` is for buttons and links, `--ink` for text, `--soft` for quieter text and
+`--error` for form errors.
 `--accent` is only for stars, and badges later: it's too light for text or buttons on
 white. Bootstrap's own classes and variables point at these, so `btn-primary` and links
 are teal, not blue. The page color is set on `body`, not in `--bs-body-bg`, which cards
