@@ -469,3 +469,22 @@ at Sass again if I have to restyle much more than buttons.
 **How I'd say it in an interview:** "The same teal was typed 40 times. I gave it one name
 and pointed Bootstrap's own buttons at it. Tailwind or Sass would have added tools for a
 problem that CSS variables already solve."
+
+## Load the fonts from Google instead of hosting them (2026-12-28)
+
+**Decision:** The layout loads Bricolage Grotesque and Figtree from Google Fonts.
+
+**Alternatives considered:**
+- *Host the font files myself.* Visitors' browsers wouldn't contact Google. But I'd have to
+  add the files, write the `@font-face` rules and update them myself.
+- *Keep the system fonts.* Nothing to download, but the site looks like any other Bootstrap
+  site.
+
+**Why:** It's free, it's one link, and Google sends each browser only the files it needs.
+The cost is privacy: every visitor's browser contacts Google, which sees their IP address.
+If Google is blocked, people see their system font instead. I'd look at this again when I
+write the privacy policy, before I invite real users.
+
+**How I'd say it in an interview:** "Google Fonts was the quickest free option. The
+trade-off is that visitors' browsers contact Google, so I wrote that down and plan to host
+the files myself if the privacy policy calls for it."
