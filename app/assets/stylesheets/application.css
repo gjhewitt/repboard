@@ -84,6 +84,23 @@
   --bs-btn-active-border-color: var(--brand);
 }
 
+/* The teal line on a card. It needs !important to beat Bootstrap's border-0,
+   which some cards also have. */
+.card-edge-top {
+  border-top: 4px solid var(--brand) !important;
+}
+
+/* The round profile photo, or the first letter of the name when there's no photo. */
+.avatar {
+  width: 80px;
+  height: 80px;
+  object-fit: cover;
+}
+
+.avatar-initial {
+  font-size: 2rem;
+}
+
 [data-star-rating-target="star"] {
   color: gray;
   font-size: 2em;
