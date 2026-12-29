@@ -86,7 +86,7 @@
                         <%= form.label :reason, "Reason for flagging", for: "flag_reason_#{review.id}", class: "visually-hidden" %>
                         <%= form.select :reason, flag_reason_options, { prompt: "Choose a reason" },
                                         { id: "flag_reason_#{review.id}", required: true, class: "form-select form-select-sm w-auto" } %>
-                        <%= form.submit "Flag as disputed", class: "btn btn-sm btn-outline-warning" %>
+                        <%= form.submit "Flag as disputed", class: "btn btn-sm btn-outline-secondary" %>
                       <% end %>
                     <% elsif review.withdrawable? %>
                       <%= button_to "Withdraw flag", review_flag_path(review), method: :delete, class: "btn btn-sm btn-outline-secondary" %>
