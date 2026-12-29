@@ -74,6 +74,27 @@ body {
   background-color: var(--page-bg);
 }
 
+/* Bootstrap's text and links in RepBoard's colors. The two link colors have to be typed
+   as numbers. Keep them the same as --brand and --brand-hover. */
+:root {
+  --bs-body-color: var(--ink);
+  --bs-secondary-color: var(--soft);
+  --bs-link-color-rgb: 11, 92, 96;
+  --bs-link-hover-color-rgb: 9, 78, 82;
+}
+
+/* The glow on a selected form field. Bootstrap types its blue inside these classes. */
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 0.25rem color-mix(in srgb, var(--brand) 25%, transparent);
+}
+
+.form-check-input:checked {
+  background-color: var(--brand);
+  border-color: var(--brand);
+}
 /* The emoji above each "Why RepBoard?" card. */
 .feature-icon {
   font-size: 1.6rem;
