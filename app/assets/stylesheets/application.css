@@ -9,8 +9,6 @@
  * Consider organizing styles into separate files for maintainability.
  */
 
-@import "custom-image.css";
-
 /* RepBoard's colors. Change one here and it changes everywhere it's used.
    Each name says what the color is for, not what it looks like. */
 :root {
