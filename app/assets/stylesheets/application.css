@@ -102,10 +102,12 @@
   color: var(--ink);
 }
 
-/* The round profile photo, or the first letter of the name when there's no photo. */
+/* The round profile photo, or the first letter of the name when there's no photo.
+   flex-shrink: 0 stops a long bio from squashing the circle. */
 .avatar {
   width: 80px;
   height: 80px;
+  flex-shrink: 0;
   object-fit: cover;
 }
 
