@@ -1,4 +1,4 @@
-# Devise's sign up, account edit and "Cancel my account" screens. Sign up works
+# Devise's sign up, account edit and "Delete my account" screens. Sign up works
 # as Devise ships it. Changing or deleting an account asks UserPolicy first, so
 # the public demo logins can't change their email or password, or delete themselves.
 class Users::RegistrationsController < Devise::RegistrationsController

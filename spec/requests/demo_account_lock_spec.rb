@@ -37,7 +37,7 @@ RSpec.describe "Demo account lock", type: :request do
     end
   end
 
-  describe "DELETE /users (cancel my account)" do
+  describe "DELETE /users (delete my account)" do
     it "does not let the demo account delete itself" do
       sign_in demo
 
@@ -52,13 +52,21 @@ RSpec.describe "Demo account lock", type: :request do
   end
 
   describe "GET /users/edit" do
-    it "shows the demo account a notice instead of the form and Cancel button" do
+    it "shows the demo account a notice instead of the form and Delete button" do
       sign_in demo
 
       get edit_user_registration_path
 
       expect(response.body).to include("public demo account")
-      expect(response.body).not_to include("Cancel my account")
+      expect(response.body).not_to include("Delete my account")
+    end
+
+    it "shows a normal user the Delete button" do
+      sign_in freelancer
+
+      get edit_user_registration_path
+
+      expect(response.body).to include("Delete my account")
     end
   end
 end
