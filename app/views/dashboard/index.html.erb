@@ -1,9 +1,9 @@
-<div class="container-fluid py-5" style="background-color: #F0F9F9; min-height: 100vh;">
+<div class="container-fluid py-5 page-bg min-vh-100">
   <div class="container">
     <div class="row">
       <div class="col-lg-8 mx-auto">
 
-        <div class="card shadow-sm mb-4" style="border-top: 4px solid #028090;">
+        <div class="card card-edge-top shadow-sm mb-4">
           <div class="card-body">
             <div class="d-flex flex-wrap gap-3 justify-content-between align-items-center">
               <div>
@@ -15,13 +15,12 @@
               </div>
 
               <div class="d-flex gap-2">
-                <%= link_to "View Profile", profile_path(current_user.slug), class: "btn btn-sm", style: "border: 1px solid #028090; color: #028090; background: white;" %>
+                <%= link_to "View Profile", profile_path(current_user.slug), class: "btn btn-outline-primary btn-sm" %>
                 <div data-controller="clipboard">
                   <input type="hidden"
                          data-clipboard-target="source"
                          value="<%= profile_url(current_user.slug) %>">
-                  <button class="btn btn-sm"
-                          style="background-color: #028090; border-color: #028090; color: white;"
+                  <button class="btn btn-primary btn-sm"
                           data-action="click->clipboard#copy"
                           data-clipboard-target="button">
                     Copy Profile Link
@@ -35,6 +34,7 @@
         <div class="card shadow-sm mb-4">
           <div class="card-body">
             <h2 class="card-title">Rating Over Time</h2>
+            <%# The chart is drawn on a canvas, which can't read CSS variables. Keep this the same as --brand. %>
             <%= line_chart @chart_data, colors: ["#028090"] %>
           </div>
         </div>
@@ -61,7 +61,7 @@
 
         <% if @reviews.any? %>
           <% @reviews.each do |review| %>
-            <div class="card shadow-sm mb-3" style="border-left: 4px solid #028090;">
+            <div class="card card-edge-left shadow-sm mb-3">
               <div class="card-body">
                 <div class="d-flex justify-content-between">
                   <strong><%= review.reviewer.display_name %></strong>

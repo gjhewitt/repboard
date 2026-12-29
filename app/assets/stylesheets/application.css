@@ -90,6 +90,10 @@
   border-top: 4px solid var(--brand) !important;
 }
 
+.card-edge-left {
+  border-left: 4px solid var(--brand) !important;
+}
+
 /* The round profile photo, or the first letter of the name when there's no photo. */
 .avatar {
   width: 80px;
