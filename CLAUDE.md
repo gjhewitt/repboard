@@ -227,6 +227,12 @@ real query (`public_reviews.count`), not the cached column.
 **Frontend.** Server-rendered ERB + Bootstrap 5 + Stimulus, no SPA. Controllers in
 `app/javascript/controllers` are auto-registered by `eagerLoadControllersFrom` —
 adding or deleting the file is the whole change.
+Colors live once, as CSS variables at the top of `application.css`, named by their job
+(`--brand`, `--accent`). `btn-primary` and `btn-outline-primary` are Bootstrap's own
+classes pointed at those variables, so they're teal, not blue. No inline styles: they
+beat the stylesheet, so they block hover colors. The one hex left in a view is the
+dashboard chart's, because a canvas can't read CSS variables. Keep it the same as
+`--brand`.
 
 **Solid stack, no Redis.** `solid_cache` / `solid_queue` / `solid_cable` run off
 Postgres, with separate schema files (`db/cache_schema.rb` etc.). Solid Queue runs

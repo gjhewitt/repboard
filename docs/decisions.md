@@ -443,3 +443,29 @@ they own. That's why RepBoard says "invited" and never "verified".
 
 **How I'd say it in an interview:** "The emailed link does the job of a login for one task,
 so I didn't make clients create an account they'd use once."
+
+## Change Bootstrap's button classes instead of adding Tailwind or Sass (2026-12-28)
+
+**Decision:** The colors are CSS variables in `application.css`. I point Bootstrap's own
+`btn-primary` and `btn-outline-primary` at them, and add a few small classes for what
+repeats.
+
+**Alternatives considered:**
+- *Tailwind.* I'd have to rewrite the classes in every view. That's a redesign, and this
+  was a cleanup.
+- *Bootstrap's Sass files.* Changing one Sass color would update all of Bootstrap, not just
+  the buttons. But it needs a gem and a build step, and I'd have to stop loading Bootstrap
+  from the CDN.
+- *Change only `--bs-primary`.* It doesn't reach the buttons. Bootstrap writes its blue
+  inside each button class.
+- *Make a new class, like `btn-brand`.* Nobody would be surprised by a teal `btn-primary`.
+  But no view used `btn-primary` yet, and this way any new one is already on brand.
+
+**Why:** Bootstrap's docs say to restyle a button by changing its `--bs-btn` variables, and
+it needs no new tools. The costs: a developer who knows Bootstrap expects `btn-primary` to
+be blue, so there's a comment. Links and page numbers are still Bootstrap's blue. I'd look
+at Sass again if I have to restyle much more than buttons.
+
+**How I'd say it in an interview:** "The same teal was typed 40 times. I gave it one name
+and pointed Bootstrap's own buttons at it. Tailwind or Sass would have added tools for a
+problem that CSS variables already solve."
