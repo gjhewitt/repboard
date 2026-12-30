@@ -98,6 +98,13 @@ RSpec.describe "Profiles", type: :request do
       expect(page.at_css("details")).to be_nil
     end
 
+    it "gives the copy button the full profile link, even with no references" do
+      get profile_path(freelancer.slug)
+
+      sources = response.parsed_body.css("[data-controller='clipboard'] input[data-clipboard-target='source']")
+      expect(sources.map { |source| source["value"] }).to eq([ profile_url(freelancer.slug) ])
+    end
+
     it "shows the demo client a notice instead of the review form on a real profile" do
       demo_client = User.create!(email: "client@repboard.com", password: "password123",
                                  display_name: "Casey Morgan", reviewable: false)
@@ -195,6 +202,14 @@ RSpec.describe "Profiles", type: :request do
 
       photo = response.parsed_body.at_css("img[src='https://example.com/me.jpg']")
       expect(photo["alt"]).to eq("Photo of Test Freelancer")
+    end
+
+    it "shows the month the freelancer joined" do
+      freelancer.update!(created_at: Time.utc(2026, 6, 15))
+
+      get profile_path(freelancer.slug)
+
+      expect(response.parsed_body.at_css("main").text).to include("On RepBoard since Jun 2026")
     end
   end
 end

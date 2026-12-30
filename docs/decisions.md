@@ -510,3 +510,24 @@ and you have to open the list to see an older dispute.
 **How I'd say it in an interview:** "Freelancers pick who reviews them, so an average
 would look fairer than it is. I show what clients wrote instead. Freelancers can't hide a
 bad one, and if the newest is disputed, the label is right on the front."
+
+## Let freelancers delete their account and start over (2026-12-30)
+
+**Decision:** Anyone except the public demo accounts can delete their account, and its
+reviews are deleted too. A freelancer can sign up again and start with no references. The
+profile shows the month the account was made.
+
+**Alternatives considered:**
+- *Block the same email from signing up again.* It wouldn't work, because anyone can use
+  another email.
+- *Keep the reviews after the account is gone.* It would stop someone from getting rid of a
+  bad one. But people should be able to leave with their data.
+
+**Why:** Leaving should really delete your data. The cost is that a freelancer can get rid of
+a bad reference by starting over, and what their clients wrote is deleted too. They lose
+their good references with it. The join date doesn't stop anyone, but it lets visitors see
+that a profile is new.
+
+**How I'd say it in an interview:** "Someone could delete their account to lose a bad
+reference. I can't really stop that, because they can always use another email. So I show
+when the account was made, and visitors can decide what a new profile means to them."

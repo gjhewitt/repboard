@@ -16,16 +16,7 @@
 
               <div class="d-flex gap-2">
                 <%= link_to "View Profile", profile_path(current_user.slug), class: "btn btn-outline-primary btn-sm" %>
-                <div data-controller="clipboard">
-                  <input type="hidden"
-                         data-clipboard-target="source"
-                         value="<%= profile_url(current_user.slug) %>">
-                  <button class="btn btn-primary btn-sm"
-                          data-action="click->clipboard#copy"
-                          data-clipboard-target="button">
-                    Copy Profile Link
-                  </button>
-                </div>
+                <%= render "shared/copy_link_button", url: profile_url(current_user.slug), label: "Copy Profile Link", button_class: "btn-primary btn-sm" %>
               </div>
             </div>
           </div>

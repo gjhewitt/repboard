@@ -1,0 +1,8 @@
+<%# locals: (url:, label:, button_class:) %>
+<div data-controller="clipboard">
+  <input type="hidden" data-clipboard-target="source" value="<%= url %>">
+  <button type="button"
+          class="btn <%= button_class %>"
+          data-action="click->clipboard#copy"
+          data-clipboard-target="button"><%= label %></button>
+</div>

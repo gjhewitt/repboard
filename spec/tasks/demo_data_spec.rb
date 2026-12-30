@@ -100,4 +100,17 @@ RSpec.describe "demo_data rake task" do
     expect(review.stars).to eq(4)
     expect(review.created_at).to eq(original_date)
   end
+
+  it "makes demo freelancers join before their oldest reference, and never moves the date again" do
+    expect { run_task }.to output(/Demo data ready/).to_stdout
+
+    User.freelancers.each do |freelancer|
+      expect(freelancer.created_at).to be < freelancer.reviews_received.minimum(:created_at)
+    end
+    join_dates = User.freelancers.pluck(:email, :created_at)
+
+    expect { run_task }.to output(/Demo data ready/).to_stdout
+
+    expect(User.freelancers.pluck(:email, :created_at)).to match_array(join_dates)
+  end
 end
