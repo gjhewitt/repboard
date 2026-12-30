@@ -56,4 +56,12 @@ RSpec.describe "Layout", type: :request do
   it "shows an apostrophe in a freelancer's name correctly in the title" do
     expect(title_of(profile_path(freelancer.slug))).to eq("Pat O'Brien | RepBoard")
   end
+
+  it "says Sign In, not Log in, on the sign-in and forgot password pages" do
+    get new_user_session_path
+    expect(response.parsed_body.at_css("main input[type='submit']")["value"]).to eq("Sign In")
+
+    get new_user_password_path
+    expect(response.parsed_body.css("main a").map(&:text)).to eq([ "Sign In", "Sign up" ])
+  end
 end

@@ -35,6 +35,28 @@ RSpec.describe "Settings", type: :request do
     expect(response.body.scan("Profile updated!").size).to eq(1)
   end
 
+  it "uses the box's label in the error when the name is blank" do
+    sign_in freelancer
+
+    patch settings_path, params: { user: { display_name: "" } }
+
+    expect(response).to have_http_status(422)
+    expect(response.parsed_body.at_css("main [role='alert']").text).to include("Your name can't be blank")
+  end
+
+  it "lets the browser fill in the name on sign up and Settings" do
+    get new_user_registration_path
+    expect(name_box["autocomplete"]).to eq("name")
+
+    sign_in freelancer
+    get settings_path
+    expect(name_box["autocomplete"]).to eq("name")
+  end
+
+  def name_box
+    response.parsed_body.at_css("input[name='user[display_name]']")
+  end
+
   it "does not let the demo account change its settings" do
     demo = User.create!(email: "demo@repboard.com", password: "password123",
                         display_name: "Jordan Ellis", reviewable: true)
