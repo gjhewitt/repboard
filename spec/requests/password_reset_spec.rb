@@ -26,6 +26,15 @@ RSpec.describe "Password reset", type: :request do
     expect(flash[:notice]).to eq(same_message)
   end
 
+  it "says the email is in English" do
+    user = create_user("freelancer@example.com")
+
+    ask_for_reset(user.email)
+
+    email = Nokogiri::HTML(sent_emails.last.body.to_s)
+    expect(email.at_css("html")["lang"]).to eq("en")
+  end
+
   it "shows the same message for an unknown email and sends nothing" do
     expect { ask_for_reset("nobody@example.com") }.not_to change { sent_emails.count }
 

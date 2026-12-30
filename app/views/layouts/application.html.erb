@@ -59,15 +59,15 @@
       </nav>
     </header>
 
-    <% if notice %>
-      <%= render "shared/flash_alert", type: "success", message: notice %>
-    <% end %>
-
-    <% if alert %>
-      <%= render "shared/flash_alert", type: "danger", message: alert %>
-    <% end %>
-
     <main id="main" role="main">
+      <% if notice %>
+        <%= render "shared/flash_alert", type: "success", message: notice %>
+      <% end %>
+
+      <% if alert %>
+        <%= render "shared/flash_alert", type: "danger", message: alert %>
+      <% end %>
+
       <%= yield %>
     </main>
 

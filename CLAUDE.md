@@ -261,7 +261,8 @@ real query (`public_reviews.count`), not the cached column.
 adding or deleting the file is the whole change.
 Colors live once, as CSS variables at the top of `application.css`, named by their job.
 `--brand` is for buttons and links, `--ink` for text, `--soft` for quieter text and
-`--error` for form errors.
+`--error` for form errors. `--field-border` is the outline of text boxes, menus and
+checkboxes. Keep it at least 3 to 1 on both white and `--page-bg`.
 `--accent` is for the review form's stars and the disputed label, with dark text on it:
 it's too light for text or buttons on white. `--tint` is the pale box behind links and
 references. Bootstrap's own classes and variables point at these, so `btn-primary` and links
@@ -304,6 +305,9 @@ shows that same message. The Rollbar gem already reports mail errors, so don't c
 `Rollbar.error` there too, and don't widen it to a bare `rescue`.
 `User#send_reset_password_instructions` skips every `@repboard.com` address: the demo
 accounts use that domain and I don't own it.
+Devise's emails use `ApplicationMailer`'s layout, `layouts/mailer.html.erb`, because
+`config.parent_mailer` in `devise.rb` points to it. Without that line they have no layout,
+so changes to that file, like `lang="en"`, wouldn't reach them.
 
 ## Known issues — do not replicate these patterns
 

@@ -54,6 +54,16 @@ RSpec.describe "Admin::Reviews", type: :request do
       expect(stars&.text).to eq("★★☆☆☆")
     end
 
+    it "says whose review Hide and Restore are for" do
+      review_from("disputed", status: "flagged", flagged_at: 1.day.ago)
+      sign_in admin
+
+      get admin_reviews_path
+
+      labels = response.parsed_body.css("article [type='submit']").map { |button| button["aria-label"] }
+      expect(labels).to eq([ "Hide the review from Disputed Client", "Restore the review from Disputed Client" ])
+    end
+
     it "refuses a signed-in user who is not an admin" do
       sign_in freelancer
 
