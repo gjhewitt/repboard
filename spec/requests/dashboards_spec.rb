@@ -38,6 +38,16 @@ RSpec.describe "Dashboards", type: :request do
       expect(response.body).not_to include("public demo account")
     end
 
+    it "describes a review's stars for screen readers" do
+      Review.create!(reviewer: client, reviewee: freelancer, stars: 4, body: "Good work, a little late.")
+      sign_in freelancer
+
+      get dashboard_path
+
+      stars = response.parsed_body.at_css("[role='img'][aria-label='4 out of 5 stars']")
+      expect(stars&.text).to eq("★★★★☆")
+    end
+
     it "shows the public demo account a note instead of the flag controls" do
       jordan = User.create!(email: "demo@repboard.com", password: "password123",
                             display_name: "Jordan Ellis", reviewable: true)

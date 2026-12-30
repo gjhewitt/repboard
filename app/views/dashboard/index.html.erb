@@ -80,7 +80,7 @@
               <div class="card-body">
                 <div class="d-flex justify-content-between">
                   <strong><%= review.reviewer.display_name %></strong>
-                  <span><%= "⭐" * review.stars %></span>
+                  <%= render "reviews/stars", stars: review.stars %>
                 </div>
 
                 <p class="mt-2 mb-1"><%= review.body %></p>

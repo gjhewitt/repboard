@@ -12,7 +12,7 @@
               <%= review.reviewer.display_name %> reviewed
               <%= link_to review.reviewee.display_name, profile_path(review.reviewee.slug) %>
             </h2>
-            <p class="mb-1" aria-label="<%= review.stars %> out of 5 stars"><%= "⭐" * review.stars %></p>
+            <p class="mb-1"><%= render "reviews/stars", stars: review.stars %></p>
             <p class="mb-2"><%= review.body %></p>
             <p class="small text-muted mb-0">
               Flagged as <strong><%= review.flag_reason.humanize %></strong>

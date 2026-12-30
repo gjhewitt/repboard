@@ -8,6 +8,6 @@
       <strong class="d-block"><%= review.reviewer.display_name %></strong>
       <span class="text-muted"><%= review.created_at.strftime("%b %Y") %></span>
     </div>
-    <span class="reference-stars" role="img" aria-label="<%= review.stars %> out of 5 stars"><%= "★" * review.stars %><%= "☆" * (5 - review.stars) %></span>
+    <%= render "reviews/stars", stars: review.stars %>
   </div>
 </article>
