@@ -44,6 +44,16 @@ RSpec.describe "Admin::Reviews", type: :request do
       expect(forms.size).to eq(2)
     end
 
+    it "describes a review's stars for screen readers" do
+      review_from("disputed", status: "flagged", flagged_at: 1.day.ago, stars: 2)
+      sign_in admin
+
+      get admin_reviews_path
+
+      stars = response.parsed_body.at_css("[role='img'][aria-label='2 out of 5 stars']")
+      expect(stars&.text).to eq("★★☆☆☆")
+    end
+
     it "refuses a signed-in user who is not an admin" do
       sign_in freelancer
 

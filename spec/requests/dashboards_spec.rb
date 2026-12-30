@@ -38,6 +38,16 @@ RSpec.describe "Dashboards", type: :request do
       expect(response.body).not_to include("public demo account")
     end
 
+    it "describes a review's stars for screen readers" do
+      Review.create!(reviewer: client, reviewee: freelancer, stars: 4, body: "Good work, a little late.")
+      sign_in freelancer
+
+      get dashboard_path
+
+      stars = response.parsed_body.at_css("[role='img'][aria-label='4 out of 5 stars']")
+      expect(stars&.text).to eq("★★★★☆")
+    end
+
     it "shows the public demo account a note instead of the flag controls" do
       jordan = User.create!(email: "demo@repboard.com", password: "password123",
                             display_name: "Jordan Ellis", reviewable: true)
@@ -73,6 +83,15 @@ RSpec.describe "Dashboards", type: :request do
       expect(source["value"]).to eq(profile_url(freelancer.slug))
     end
 
+    it "has an empty status message ready next to the copy button" do
+      sign_in freelancer
+
+      get dashboard_path
+
+      status = response.parsed_body.at_css("[data-controller='clipboard'] [role='status']")
+      expect(status&.text).to eq("")
+    end
+
     it "leaves out the rating chart when there are no reviews" do
       sign_in freelancer
 
@@ -103,6 +122,26 @@ RSpec.describe "Dashboards", type: :request do
       expect(response.body).to include("Rating Over Time")
     end
 
+    it "gives the rating chart a label and a table, without the empty month" do
+      second_client = User.create!(email: "second@example.com", password: "password123",
+                                   display_name: "Second Client", reviewable: false)
+      third_client = User.create!(email: "third@example.com", password: "password123",
+                                  display_name: "Third Client", reviewable: false)
+      Review.create!(reviewer: client, reviewee: freelancer, stars: 5,
+                     body: "Great work, delivered on time.", created_at: Time.utc(2026, 6, 10))
+      Review.create!(reviewer: second_client, reviewee: freelancer, stars: 4,
+                     body: "Good work, a little late.", created_at: Time.utc(2026, 6, 20))
+      Review.create!(reviewer: third_client, reviewee: freelancer, stars: 2,
+                     body: "Slow to reply to our request.", created_at: Time.utc(2026, 8, 5))
+      sign_in freelancer
+
+      get dashboard_path
+
+      rows = response.parsed_body.css("details tbody tr").map { |row| row.css("th, td").map(&:text) }
+      expect(rows).to eq([ [ "Jun 2026", "4.5" ], [ "Aug 2026", "2.0" ] ])
+      expect(response.parsed_body.at_css("[role='img'][aria-label='Line chart of average rating by month']")).to be_present
+    end
+
     it "gives the star filter a label" do
       sign_in freelancer
 
@@ -111,6 +150,19 @@ RSpec.describe "Dashboards", type: :request do
       filter = response.parsed_body.at_css("select[name='stars']")
       label = response.parsed_body.at_css("label[for='#{filter["id"]}']")
       expect(label&.text).to eq("Filter by stars")
+    end
+
+    it "has a Filter button and star options in words" do
+      sign_in freelancer
+
+      get dashboard_path(stars: 5)
+
+      form = response.parsed_body.at_css("form:has(select[name='stars'])")
+      expect(form.css("option").map(&:text)).to eq([ "All stars", "5 stars", "4 stars", "3 stars", "2 stars", "1 star" ])
+      expect(form.at_css("option[selected]").text).to eq("5 stars")
+      button = form.at_css("input[type='submit']")
+      expect(button["value"]).to eq("Filter")
+      expect(button["name"]).to be_nil
     end
 
     it "says no reviews match when a star filter finds nothing" do
