@@ -20,6 +20,16 @@ RSpec.describe "Devise registration params", type: :request do
     end
   end
 
+  describe "GET /users/sign_up" do
+    it "makes a new user pick Freelancer or Client" do
+      get new_user_registration_path
+
+      choices = response.parsed_body.css("input[name='user[reviewable]']")
+      expect(choices.map { |choice| [ choice["id"], choice.key?("required") ] })
+        .to eq([ [ "role_freelancer", true ], [ "role_client", true ] ])
+    end
+  end
+
   describe "POST /users (sign up)" do
     it "lets a new user choose freelancer at sign up (intentional)" do
       post user_registration_path, params: {

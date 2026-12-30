@@ -13,14 +13,14 @@
       <label class="form-label">I am a...</label>
       <div class="d-flex gap-3">
         <div class="flex-fill">
-          <input type="radio" name="user[reviewable]" id="role_freelancer" value="1" class="btn-check" autocomplete="off">
+          <input type="radio" name="user[reviewable]" id="role_freelancer" value="1" class="btn-check" autocomplete="off" required>
           <label class="btn btn-outline-secondary role-option w-100" for="role_freelancer">
             💼 Freelancer
             <small class="d-block">I want to collect reviews</small>
           </label>
         </div>
         <div class="flex-fill">
-          <input type="radio" name="user[reviewable]" id="role_client" value="0" class="btn-check" autocomplete="off">
+          <input type="radio" name="user[reviewable]" id="role_client" value="0" class="btn-check" autocomplete="off" required>
           <label class="btn btn-outline-secondary role-option w-100" for="role_client">
             🏢 Client
             <small class="d-block">I want to leave reviews</small>
@@ -40,7 +40,6 @@
     <div class="mb-3">
       <%= f.input :email,
                   required: true,
-                  autofocus: true,
                   input_html: { autocomplete: "email", class: "form-control" } %>
     </div>
 
