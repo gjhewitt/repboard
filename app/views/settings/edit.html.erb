@@ -44,9 +44,11 @@
               <%= f.fields_for :links do |link_form| %>
                 <div class="row mb-2">
                   <div class="col-4">
+                    <%= link_form.label :label, "Link #{link_form.index + 1} label", class: "visually-hidden" %>
                     <%= link_form.text_field :label, class: "form-control", placeholder: "Label (e.g. LinkedIn)" %>
                   </div>
                   <div class="col-8">
+                    <%= link_form.label :url, "Link #{link_form.index + 1} address", class: "visually-hidden" %>
                     <%= link_form.text_field :url, inputmode: "url", class: "form-control", placeholder: "example.com" %>
                     <% if link_form.object.persisted? %>
                       <div class="form-check mt-1">

@@ -112,6 +112,14 @@ RSpec.describe "Settings", type: :request do
         .to eq([ "https://github.com/example", nil, nil, nil, nil ])
     end
 
+    it "gives every link box its own label" do
+      get settings_path
+
+      boxes = response.parsed_body.css("input[type='text'][name*='links_attributes']")
+      labels = boxes.map { |box| response.parsed_body.at_css("label[for='#{box["id"]}']")&.text }
+      expect(labels).to eq((1..5).flat_map { |number| [ "Link #{number} label", "Link #{number} address" ] })
+    end
+
     it "shows a Remove checkbox on the saved link only" do
       get settings_path
 

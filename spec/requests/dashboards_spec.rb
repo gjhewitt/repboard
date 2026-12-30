@@ -103,6 +103,16 @@ RSpec.describe "Dashboards", type: :request do
       expect(response.body).to include("Rating Over Time")
     end
 
+    it "gives the star filter a label" do
+      sign_in freelancer
+
+      get dashboard_path
+
+      filter = response.parsed_body.at_css("select[name='stars']")
+      label = response.parsed_body.at_css("label[for='#{filter["id"]}']")
+      expect(label&.text).to eq("Filter by stars")
+    end
+
     it "says no reviews match when a star filter finds nothing" do
       Review.create!(reviewer: client, reviewee: freelancer, stars: 5, body: "Great work, delivered on time.")
       sign_in freelancer
