@@ -24,14 +24,7 @@
                     <small class="text-muted"><%= review.created_at.strftime("%B %d, %Y") %></small>
                   </div>
                   <div class="d-flex gap-2">
-                    <div data-controller="clipboard">
-                      <input type="hidden"
-                             data-clipboard-target="source"
-                             value="<%= profile_url(review.reviewee.slug) %>">
-                      <button class="btn btn-outline-primary btn-sm"
-                              data-action="click->clipboard#copy"
-                              data-clipboard-target="button">Share</button>
-                    </div>
+                    <%= render "shared/copy_link_button", url: profile_url(review.reviewee.slug), label: "Share", button_class: "btn-outline-primary btn-sm" %>
                     <% if policy(review).destroy? %>
                       <%= button_to "Delete", review_path(review.id), method: :delete, class: "btn btn-outline-danger btn-sm", data: { confirm: "Are you sure?" } %>
                     <% end %>
