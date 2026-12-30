@@ -1,66 +1,65 @@
-<div class="container py-5">
-  <div class="row">
-    <div class="col-lg-8 mx-auto">
+<div class="profile-page px-3 py-4 py-md-5">
+  <% if @freelancer.demo_freelancer? %>
+    <p class="alert alert-secondary small">
+      <strong>Demo profile.</strong> The freelancer and references on this page are sample content, not real client feedback.
+    </p>
+  <% end %>
 
-      <div class="card card-edge-top shadow-sm mb-4">
-        <div class="card-body">
-          <div class="d-flex align-items-center gap-3">
-            <% if @freelancer.avatar_url.present? %>
-              <img src="<%= @freelancer.avatar_url %>" alt="Photo of <%= @freelancer.display_name %>" class="avatar rounded-circle">
-            <% else %>
-              <div class="avatar avatar-initial bg-brand text-white rounded-circle d-flex align-items-center justify-content-center fw-bold">
-                <%= @freelancer.display_name&.first&.upcase %>
-              </div>
-            <% end %>
-            <div>
-              <h1 class="fw-bold mb-1"><%= @freelancer.display_name %></h1>
-              <p class="text-muted mb-0"><%= @freelancer.bio %></p>
-            </div>
-          </div>
+  <div class="profile-card">
+    <div class="profile-card-band" aria-hidden="true">
+      <span class="profile-card-slot"></span>
+    </div>
 
-          <% if @freelancer.demo_freelancer? %>
-            <p class="alert alert-secondary small mt-3 mb-0">
-              <strong>Demo profile.</strong> The freelancer and reviews on this page are sample content, not real client feedback.
-            </p>
-          <% end %>
-
-          <% if @freelancer.links.any? %>
-            <div class="mt-3">
-              <% @freelancer.links.each do |link| %>
-                <%= link_to link.label, link.url, target: "_blank", rel: "nofollow ugc noopener", class: "btn btn-outline-primary btn-sm me-2 mb-2" %>
-              <% end %>
-            </div>
-          <% end %>
-        </div>
-      </div>
-
-      <%= turbo_frame_tag "reviews" do %>
-        <div class="d-flex align-items-center gap-2 mb-4">
-          <span class="fs-4">⭐ <%= @freelancer.average_rating || "No ratings yet" %></span>
-          <span class="text-muted">· <%= @freelancer.review_count %> reviews</span>
-        </div>
-
-        <h2 class="mb-3">Reviews</h2>
-
-        <%= render @reviews %>
-
-        <hr>
-
-        <% if user_signed_in? && policy(@new_review).create? %>
-          <%= render "reviews/form", new_review: @new_review, freelancer: @freelancer %>
-        <% elsif @freelancer.demo_freelancer? %>
-          <p class="text-muted text-center py-4">This is a demo profile, so it doesn't take reviews.</p>
-        <% elsif user_signed_in? && current_user.reviewable? %>
-          <p class="text-muted text-center py-4">Only clients can leave reviews.</p>
-        <% elsif user_signed_in? %>
-          <p class="text-muted text-center py-4">This is a read-only demo account, so it can't leave reviews.</p>
-        <% else %>
-          <div class="text-center py-4">
-            <%= link_to "Sign in to leave a review", new_user_session_path, class: "btn btn-outline-primary", data: { turbo: false } %>
-          </div>
-        <% end %>
+    <div class="profile-card-body">
+      <% if @freelancer.avatar_url.present? %>
+        <img src="<%= @freelancer.avatar_url %>" alt="Photo of <%= @freelancer.display_name %>" class="profile-card-photo">
+      <% else %>
+        <div class="profile-card-photo" aria-hidden="true"><%= @freelancer.initials %></div>
       <% end %>
 
+      <h1 class="profile-card-name"><%= @freelancer.display_name %></h1>
+      <p class="text-muted mb-0"><%= @freelancer.bio %></p>
+
+      <% if @freelancer.links.any? %>
+        <div class="d-flex flex-wrap gap-2 mt-3">
+          <% @freelancer.links.each do |link| %>
+            <%= link_to link.label, link.url, target: "_blank", rel: "nofollow ugc noopener", class: "profile-card-link" %>
+          <% end %>
+        </div>
+      <% end %>
+
+      <% if @reviews.any? %>
+        <h2 class="h6 mt-4">Newest reference</h2>
+        <%= render @reviews.first %>
+      <% else %>
+        <div class="reference mt-4">
+          <h2 class="h4">No references yet</h2>
+          <p class="mb-0">References show up here once clients write them.</p>
+        </div>
+      <% end %>
+
+      <% if @reviews.many? %>
+        <details class="mt-3">
+          <summary class="btn btn-primary">See all <%= @reviews.size %> references</summary>
+          <%= render @reviews %>
+        </details>
+      <% end %>
     </div>
+  </div>
+
+  <div class="mt-4">
+    <% if user_signed_in? && policy(@new_review).create? %>
+      <%= render "reviews/form", new_review: @new_review, freelancer: @freelancer %>
+    <% elsif @freelancer.demo_freelancer? %>
+      <p class="text-muted text-center py-4">This is a demo profile, so it doesn't take reviews.</p>
+    <% elsif user_signed_in? && current_user.reviewable? %>
+      <p class="text-muted text-center py-4">Only clients can leave reviews.</p>
+    <% elsif user_signed_in? %>
+      <p class="text-muted text-center py-4">This is a read-only demo account, so it can't leave reviews.</p>
+    <% else %>
+      <div class="text-center py-4">
+        <%= link_to "Sign in to leave a review", new_user_session_path, class: "btn btn-outline-primary", data: { turbo: false } %>
+      </div>
+    <% end %>
   </div>
 </div>

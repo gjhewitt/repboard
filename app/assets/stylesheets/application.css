@@ -19,6 +19,7 @@
   --soft: #4A5F5E;
   --error: #B02A37;
   --page-bg: #EEF3F1;
+  --tint: #EAF2F0;
 }
 
 /* Bootstrap's own buttons in RepBoard's colors. Bootstrap writes its blue inside each
@@ -137,17 +138,106 @@ h1, h2, h3, h4, h5, h6,
   color: var(--ink);
 }
 
-/* The round profile photo, or the first letter of the name when there's no photo.
-   flex-shrink: 0 stops a long bio from squashing the circle. */
-.avatar {
-  width: 80px;
-  height: 80px;
-  flex-shrink: 0;
-  object-fit: cover;
+/* The profile page is one narrow column. 452px is a 420px card plus 16px on each side. */
+.profile-page {
+  max-width: 452px;
+  margin: 0 auto;
 }
 
-.avatar-initial {
+.profile-card {
+  overflow: hidden;
+  border-radius: 26px;
+  background-color: white;
+}
+
+.profile-card-band {
+  height: 132px;
+  padding-top: 20px;
+  background-color: var(--brand);
+}
+
+/* The hole a lanyard would go through. */
+.profile-card-slot {
+  display: block;
+  width: 72px;
+  height: 12px;
+  margin: 0 auto;
+  border-radius: 6px;
+  background-color: var(--page-bg);
+}
+
+.profile-card-body {
+  padding: 0 20px 20px;
+}
+
+/* A photo or initials. The negative margin pulls it up over the band. */
+.profile-card-photo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 92px;
+  height: 92px;
+  margin-top: -46px;
+  border: 5px solid white;
+  border-radius: 24px;
+  object-fit: cover;
+  background-color: var(--brand);
+  color: white;
+  font-family: "Bricolage Grotesque", system-ui, sans-serif;
   font-size: 2rem;
+  font-weight: 700;
+}
+
+/* overflow-wrap breaks a very long name instead of letting it run off the card. */
+.profile-card-name {
+  margin: 12px 0 8px;
+  font-size: 2.25rem;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+
+.profile-card-link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 14px;
+  background-color: var(--tint);
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* The "See all references" button. */
+.profile-card summary {
+  display: block;
+  padding: 12px;
+  border-radius: 14px;
+  font-weight: 700;
+}
+
+.reference {
+  margin-top: 12px;
+  padding: 16px;
+  border-radius: 16px;
+  background-color: var(--tint);
+}
+
+.reference-disputed {
+  display: inline-block;
+  margin-bottom: 12px;
+  padding: 4px 12px;
+  border-radius: 14px;
+  background-color: var(--accent);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.reference-stars {
+  color: var(--brand);
+  letter-spacing: 1px;
+  white-space: nowrap;
 }
 
 [data-star-rating-target="star"] {

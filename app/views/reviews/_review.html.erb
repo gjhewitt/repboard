@@ -1,13 +1,13 @@
-<div class="card mb-3">
-  <div class="card-body">
-    <div class="d-flex justify-content-between">
-      <strong><%= review.reviewer.display_name %></strong>
-      <span><%= "⭐" * review.stars %></span>
+<article class="reference">
+  <% if review.flagged? %>
+    <p class="reference-disputed">Disputed by freelancer · under review</p>
+  <% end %>
+  <blockquote class="mb-3">“<%= review.body %>”</blockquote>
+  <div class="d-flex justify-content-between align-items-end gap-3 small">
+    <div>
+      <strong class="d-block"><%= review.reviewer.display_name %></strong>
+      <span class="text-muted"><%= review.created_at.strftime("%b %Y") %></span>
     </div>
-    <% if review.flagged? %>
-      <span class="badge text-bg-light border fw-normal mt-2">Disputed by freelancer · under review</span>
-    <% end %>
-    <p class="mt-2 mb-1"><%= review.body %></p>
-    <small class="text-muted"><%= review.created_at.strftime("%B %d, %Y") %></small>
+    <span class="reference-stars" role="img" aria-label="<%= review.stars %> out of 5 stars"><%= "★" * review.stars %><%= "☆" * (5 - review.stars) %></span>
   </div>
-</div>
+</article>

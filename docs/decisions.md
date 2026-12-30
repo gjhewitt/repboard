@@ -488,3 +488,25 @@ write the privacy policy, before I invite real users.
 **How I'd say it in an interview:** "Google Fonts was the quickest free option. The
 trade-off is that visitors' browsers contact Google, so I wrote that down and plan to host
 the files myself if the privacy policy calls for it."
+
+## Show references on the profile, not an average rating (2026-12-29)
+
+**Decision:** The profile no longer shows an average. It shows the newest reference in
+full, and a button opens all of them. Each reference keeps its own stars. The dashboard
+still shows the freelancer their average.
+
+**Alternatives considered:**
+- *Keep the average.* It's quick to read, but freelancers choose who to ask, so the
+  number would look more objective than it is.
+- *Remove the stars too.* The stars are part of what the client said, so I kept them.
+- *Show the number of disputed references on the front.* Flagging is a request, not a
+  verdict, so I didn't want a count to look like one. The labels are in the full list.
+
+**Why:** People read a 4.8 as a score from every client. Here it would only come from
+the clients a freelancer picked. A reference is easier to judge, because you can read
+what the client said. The cost is that you can't compare two freelancers at a glance,
+and you have to open the list to see an older dispute.
+
+**How I'd say it in an interview:** "Freelancers pick who reviews them, so an average
+would look fairer than it is. I show what clients wrote instead. Freelancers can't hide a
+bad one, and if the newest is disputed, the label is right on the front."
