@@ -204,6 +204,15 @@ RSpec.describe "Profiles", type: :request do
       expect(photo["alt"]).to eq("Photo of Test Freelancer")
     end
 
+    it "keeps the initials behind the photo, in case it doesn't load" do
+      freelancer.update!(avatar_url: "https://example.com/me.jpg")
+
+      get profile_path(freelancer.slug)
+
+      tile = response.parsed_body.at_css(".profile-card-photo")
+      expect(tile.text).to include("TF")
+    end
+
     it "shows the month the freelancer joined" do
       freelancer.update!(created_at: Time.utc(2026, 6, 15))
 

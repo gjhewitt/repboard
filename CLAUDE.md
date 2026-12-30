@@ -198,7 +198,11 @@ are disputed, but if the newest reference is disputed, its label shows there.
 The card and the list both use `reviews/_review`, so every reference looks the same.
 `ProfilesController` calls `.load`, so `any?`, `first`, `many?` and `size` don't each run
 a query. The CSS class is `.profile-card` because Bootstrap already has `.badge`.
-Without a photo, the card shows `User#initials`. Next to it is "On RepBoard since Jun 2026",
+The photo tile always holds `User#initials`, and the photo covers them when there is one.
+`photo_controller.js` removes a photo that doesn't load, so the initials show instead. It
+checks in `connect()` as well as on `error`, because a photo can fail before Stimulus
+starts. The photo needs its own background color, or a see-through logo would show the
+initials behind it. Next to the tile is "On RepBoard since Jun 2026",
 which is the month in `created_at`. "Copy link" is at the bottom, even with no references.
 It and the copy buttons on both dashboards use `shared/_copy_link_button`, which needs a
 `url`, a `label` and a `button_class`. The card's version uses `btn-tint`.
