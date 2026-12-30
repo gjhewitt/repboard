@@ -21,9 +21,11 @@
             <div class="d-flex gap-2 mt-3">
               <%= button_to "Hide", admin_review_hiding_path(review),
                     class: "btn btn-sm btn-danger",
+                    aria: { label: "Hide the review from #{review.reviewer.display_name}" },
                     form: { data: { turbo: true, turbo_confirm: "Hide this review? It disappears from the profile and the rating. This is final." } } %>
               <%= button_to "Restore", admin_review_restoration_path(review),
                     class: "btn btn-sm btn-outline-secondary",
+                    aria: { label: "Restore the review from #{review.reviewer.display_name}" },
                     form: { data: { turbo: true, turbo_confirm: "Restore this review? It stays public and can never be flagged again." } } %>
             </div>
           </div>
