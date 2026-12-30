@@ -98,6 +98,13 @@ RSpec.describe "Profiles", type: :request do
       expect(page.at_css("details")).to be_nil
     end
 
+    it "gives the copy button the full profile link, even with no references" do
+      get profile_path(freelancer.slug)
+
+      sources = response.parsed_body.css("[data-controller='clipboard'] input[data-clipboard-target='source']")
+      expect(sources.map { |source| source["value"] }).to eq([ profile_url(freelancer.slug) ])
+    end
+
     it "shows the demo client a notice instead of the review form on a real profile" do
       demo_client = User.create!(email: "client@repboard.com", password: "password123",
                                  display_name: "Casey Morgan", reviewable: false)

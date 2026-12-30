@@ -46,8 +46,22 @@
   --bs-btn-disabled-border-color: var(--brand);
 }
 
+/* The pale "Copy link" button on the profile card. */
+.btn-tint {
+  --bs-btn-color: var(--ink);
+  --bs-btn-bg: var(--tint);
+  --bs-btn-border-color: var(--tint);
+  --bs-btn-hover-color: var(--ink);
+  --bs-btn-hover-bg: color-mix(in srgb, var(--tint) 88%, var(--brand));
+  --bs-btn-hover-border-color: var(--bs-btn-hover-bg);
+  --bs-btn-active-color: var(--ink);
+  --bs-btn-active-bg: var(--bs-btn-hover-bg);
+  --bs-btn-active-border-color: var(--bs-btn-hover-bg);
+}
+
 .btn-primary,
-.btn-outline-primary {
+.btn-outline-primary,
+.btn-tint {
   --bs-btn-focus-box-shadow: 0 0 0 2px white, 0 0 0 5px var(--brand);
 }
 
@@ -219,8 +233,9 @@ h1, h2, h3, h4, h5, h6,
   text-decoration: none;
 }
 
-/* The "See all references" button. */
-.profile-card summary {
+/* The "See all references" and "Copy link" buttons. */
+.profile-card summary,
+.profile-card .btn-tint {
   display: block;
   padding: 12px;
   border-radius: 14px;

@@ -50,6 +50,8 @@
           <%= render @reviews.drop(1) %>
         </details>
       <% end %>
+
+      <%= render "shared/copy_link_button", url: profile_url(@freelancer.slug), label: "Copy link", button_class: "btn-tint w-100 mt-3" %>
     </div>
   </div>
 
