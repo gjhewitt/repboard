@@ -18,6 +18,7 @@
   --ink: #102A2B;
   --soft: #4A5F5E;
   --error: #B02A37;
+  --field-border: #778F8B;
   --page-bg: #EEF3F1;
   --tint: #EAF2F0;
 }
@@ -61,7 +62,8 @@
 
 .btn-primary,
 .btn-outline-primary,
-.btn-tint {
+.btn-tint,
+.btn-danger {
   --bs-btn-focus-box-shadow: 0 0 0 2px white, 0 0 0 5px var(--brand);
 }
 
@@ -89,6 +91,14 @@ h1, h2, h3, h4, h5, h6,
   --bs-secondary-color: var(--soft);
   --bs-link-color-rgb: 11, 92, 96;
   --bs-link-hover-color-rgb: 9, 78, 82;
+}
+
+/* Bootstrap's outline is too pale to see where a box is. It needs 3 to 1 against the
+   white inside the box and the page color around it. */
+.form-control,
+.form-select,
+.form-check-input {
+  border-color: var(--field-border);
 }
 
 /* The glow on a selected form field. Bootstrap types its blue inside these classes. */
