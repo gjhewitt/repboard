@@ -40,8 +40,11 @@
 
       <% if @reviews.many? %>
         <details class="mt-3">
-          <summary class="btn btn-primary">See all <%= @reviews.size %> references</summary>
-          <%= render @reviews %>
+          <summary class="btn btn-primary">
+            <span class="when-closed">See all <%= @reviews.size %> references</span>
+            <span class="when-open">Hide references</span>
+          </summary>
+          <%= render @reviews.drop(1) %>
         </details>
       <% end %>
     </div>

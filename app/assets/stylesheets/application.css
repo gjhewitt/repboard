@@ -217,6 +217,13 @@ h1, h2, h3, h4, h5, h6,
   font-weight: 700;
 }
 
+/* The button has a label for each state. display: none hides the wrong one from screen
+   readers too. */
+.profile-card details[open] .when-closed,
+.profile-card details:not([open]) .when-open {
+  display: none;
+}
+
 .reference {
   margin-top: 12px;
   padding: 16px;
