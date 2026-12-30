@@ -173,6 +173,13 @@ task({ demo_data: :environment }) do
     end
   end
 
+  # The profile shows when a freelancer joined, so a demo one can't be newer than their
+  # oldest reference. `users` only holds this task's accounts, so real ones are safe.
+  users.values.select(&:demo_freelancer?).each do |freelancer|
+    oldest_reference = freelancer.reviews_received.minimum(:created_at)
+    freelancer.update!(created_at: oldest_reference - 1.month) if freelancer.created_at > oldest_reference
+  end
+
   demo = users.fetch(demo_account[:email])
 
   puts "Demo data ready:"
