@@ -206,6 +206,8 @@ initials behind it. Next to the tile is "On RepBoard since Jun 2026",
 which is the month in `created_at`. "Copy link" is at the bottom, even with no references.
 It and the copy buttons on both dashboards use `shared/_copy_link_button`, which needs a
 `url`, a `label` and a `button_class`. The card's version uses `btn-tint`.
+Its empty `role="status"` element has to be on the page before the click, because screen
+readers announce changes to it. `clipboard_controller.js` writes "Copied!" there too.
 
 **Profile photo.** `User#avatar_url` is an optional link to an image, not an upload.
 On top of the `WebAddress` rules, `http://` becomes `https://`, and there must be
@@ -240,6 +242,15 @@ settings are hand-written named routes.
 pagination, Chartkick monthly average, flag/withdraw controls) and `/client-dashboard`
 (client: reviews given). The freelancer dashboard and profile eager-load `:reviewer`;
 keep it that way.
+
+**Stars.** `reviews/_stars` is the only place that draws a review's stars. It takes
+`stars` and has `role="img"` with a label, so screen readers say "4 out of 5 stars". Two
+older spots don't use it yet, because invites will remove or replace them: the client
+dashboard's emoji and the star picker in `reviews/_form`.
+
+**Text for screen readers.** The dashboard chart has a `role="img"` label, and "See the
+numbers" repeats it as a table. Keep the table outside that div, because everything inside
+an "img" is read as one picture. Empty months are `nil`, so the table uses `.compact`.
 
 **Counter caches.** `reviews_given_count` / `reviews_received_count` / `links_count`
 count every row regardless of `status`. Any "how many public reviews" question needs a
