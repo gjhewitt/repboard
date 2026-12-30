@@ -83,6 +83,15 @@ RSpec.describe "Dashboards", type: :request do
       expect(source["value"]).to eq(profile_url(freelancer.slug))
     end
 
+    it "has an empty status message ready next to the copy button" do
+      sign_in freelancer
+
+      get dashboard_path
+
+      status = response.parsed_body.at_css("[data-controller='clipboard'] [role='status']")
+      expect(status&.text).to eq("")
+    end
+
     it "leaves out the rating chart when there are no reviews" do
       sign_in freelancer
 
