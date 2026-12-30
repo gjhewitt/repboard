@@ -263,6 +263,13 @@ Fonts come from Google Fonts, loaded in the layout: Bricolage Grotesque (700) fo
 headings, Figtree (400 and 700) for everything else. To use another weight, add it to
 that link first.
 
+**Page titles and the skip link.** Every new page sets `content_for :title` on its first
+line, and the layout adds "| RepBoard". Sign-in and account pages get theirs from the
+`title` passed to `devise/shared/_card`, which is also the page's heading. The layout uses
+`safe_join` because `.join` escapes a name like Pat O'Brien twice. The skip link stays
+first in `<body>` and points to `id="main"` on `<main>`. It needs `z-3` and `bg-white`, or
+the navbar covers it.
+
 **Solid stack, no Redis.** `solid_cache` / `solid_queue` / `solid_cable` run off
 Postgres, with separate schema files (`db/cache_schema.rb` etc.). Solid Queue runs
 inside Puma on Render (`SOLID_QUEUE_IN_PUMA`).
