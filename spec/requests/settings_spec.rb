@@ -61,6 +61,15 @@ RSpec.describe "Settings", type: :request do
     expect(Link.exists?(link.id)).to be(true)
   end
 
+  it "has one h1, then only h2s" do
+    sign_in freelancer
+
+    get settings_path
+
+    headings = response.parsed_body.css("h1, h2, h3, h4, h5, h6").map(&:name)
+    expect(headings).to eq([ "h1", "h2", "h2", "h2" ])
+  end
+
   describe "profile photo" do
     before { sign_in freelancer }
 
