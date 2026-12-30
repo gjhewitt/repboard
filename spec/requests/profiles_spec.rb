@@ -220,5 +220,16 @@ RSpec.describe "Profiles", type: :request do
 
       expect(response.parsed_body.at_css("main").text).to include("On RepBoard since Jun 2026")
     end
+
+    it "does not let Rails turn off the Submit Review button" do
+      client = User.create!(email: "client@example.com", password: "password123",
+                            display_name: "Test Client", reviewable: false)
+      sign_in client
+
+      get profile_path(freelancer.slug)
+
+      button = response.parsed_body.at_css("input[type='submit'][value='Submit Review']")
+      expect(button.key?("data-disable-with")).to be(false)
+    end
   end
 end

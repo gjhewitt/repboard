@@ -44,4 +44,18 @@ RSpec.describe "Account page", type: :request do
       expect(response.body).to include("Your account")
     end
   end
+
+  it "does not start sign up or Account inside a text box" do
+    get new_user_registration_path
+    expect(autofocused_ids).to eq([])
+
+    sign_in client
+    get edit_user_registration_path
+    expect(response).to have_http_status(:ok)
+    expect(autofocused_ids).to eq([])
+  end
+
+  def autofocused_ids
+    response.parsed_body.css("[autofocus]").map { |box| box["id"] }
+  end
 end
