@@ -89,7 +89,9 @@ whether it serves the product or just my curiosity:
   if it no longer matches the one published in the bio. Creates `client@repboard.com`,
   5 demo clients, 8 demo freelancers (`demo.freelancer.N@`), and 20 fixed reviews
   whose stars and text it also enforces (one flagged `not_a_client` on the demo
-  account). The only task that may ever be pointed at production, and only by me.
+  account). If a demo freelancer's account is newer than their oldest reference, it
+  moves `created_at` to one month before that reference, because the profile shows the
+  join date. The only task that may ever be pointed at production, and only by me.
 - `bin/rails db:seed` (`db/seeds.rb`) — **safe.** Runs `demo_data`, so it never
   deletes anything. `bin/setup` runs it on a brand-new development database.
   `seeds: false` in `config/database.yml` stops `db:prepare` from seeding the
@@ -196,7 +198,10 @@ are disputed, but if the newest reference is disputed, its label shows there.
 The card and the list both use `reviews/_review`, so every reference looks the same.
 `ProfilesController` calls `.load`, so `any?`, `first`, `many?` and `size` don't each run
 a query. The CSS class is `.profile-card` because Bootstrap already has `.badge`.
-Without a photo, the card shows `User#initials`.
+Without a photo, the card shows `User#initials`. Next to it is "On RepBoard since Jun 2026",
+which is the month in `created_at`. "Copy link" is at the bottom, even with no references.
+It and the copy buttons on both dashboards use `shared/_copy_link_button`, which needs a
+`url`, a `label` and a `button_class`. The card's version uses `btn-tint`.
 
 **Profile photo.** `User#avatar_url` is an optional link to an image, not an upload.
 On top of the `WebAddress` rules, `http://` becomes `https://`, and there must be
