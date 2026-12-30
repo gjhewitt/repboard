@@ -15,6 +15,17 @@ RSpec.describe "Settings", type: :request do
     expect(freelancer.reload.display_name).to eq("New Name")
   end
 
+  it "puts the success message inside main, without aria-live" do
+    sign_in freelancer
+
+    patch settings_path, params: { user: { display_name: "New Name" } }
+    follow_redirect!
+
+    message = response.parsed_body.at_css("main [role='alert']")
+    expect(message&.text).to include("Profile updated!")
+    expect(message["aria-live"]).to be_nil
+  end
+
   it "shows the success message once after saving" do
     sign_in freelancer
 
