@@ -188,9 +188,12 @@ form's `text_field`: `url_field` makes the browser reject `google.com`.
 
 **Profile card.** The profile shows references, not a rating: no average, and each
 reference keeps its own stars. The newest one shows in full. With two or more, a
-`<details>` opens the full list, so it needs no JavaScript. The front never says how
-many are disputed, but if the newest reference is disputed, its label shows there too.
-Both places use `reviews/_review`, so the labels can't disagree.
+`<details>` opens the rest. The list uses `@reviews.drop(1)` so the newest doesn't show
+twice. The button still counts all of them ("See all 5 references"), because all 5 are
+on the page once it's open. It has a second label, "Hide references", and CSS picks the
+right one from `details[open]`, so it needs no JavaScript. The front never says how many
+are disputed, but if the newest reference is disputed, its label shows there.
+The card and the list both use `reviews/_review`, so every reference looks the same.
 `ProfilesController` calls `.load`, so `any?`, `first`, `many?` and `size` don't each run
 a query. The CSS class is `.profile-card` because Bootstrap already has `.badge`.
 Without a photo, the card shows `User#initials`.

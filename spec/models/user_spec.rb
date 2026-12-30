@@ -68,6 +68,7 @@ RSpec.describe User, type: :model do
       expect(User.new(display_name: "Cher").initials).to eq("C")
     end
   end
+
   describe "#demo_freelancer?" do
     def user_with(email, reviewable: true)
       User.new(email: email, reviewable: reviewable)

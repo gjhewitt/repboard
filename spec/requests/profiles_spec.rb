@@ -68,6 +68,28 @@ RSpec.describe "Profiles", type: :request do
       expect(page.text).not_to include("Disputed")
     end
 
+    it "shows each reference only once", :aggregate_failures do
+      review_with(status: "flagged", body: "Older review from a client.", created_at: 2.days.ago)
+      review_with(status: "published", body: "Newest review from a client.", created_at: 1.day.ago)
+
+      get profile_path(freelancer.slug)
+
+      page = response.parsed_body.at_css("main").text
+      expect(page).to include("Older review from a client.").once
+      expect(page).to include("Newest review from a client.").once
+    end
+
+    it "has a button label for opening the list and one for closing it", :aggregate_failures do
+      review_with(status: "flagged", body: "Older review from a client.", created_at: 2.days.ago)
+      review_with(status: "published", body: "Newest review from a client.", created_at: 1.day.ago)
+
+      get profile_path(freelancer.slug)
+
+      button = response.parsed_body.at_css("summary").text
+      expect(button).to include("See all 2 references")
+      expect(button).to include("Hide references")
+    end
+
     it "says so when there are no references yet", :aggregate_failures do
       get profile_path(freelancer.slug)
 
