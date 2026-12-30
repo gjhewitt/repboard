@@ -7,10 +7,11 @@ RSpec.describe "Profiles", type: :request do
                    display_name: "Test Freelancer", reviewable: true)
     end
 
-    def review_with(status:, body:)
+    def review_with(status:, body:, created_at: Time.current)
       client = User.create!(email: "#{status}@example.com", password: "password123",
                             display_name: "#{status.capitalize} Client", reviewable: false)
-      Review.create!(reviewer: client, reviewee: freelancer, stars: 3, body: body, status: status, flag_reason: ("spam" if status == "flagged"))
+      Review.create!(reviewer: client, reviewee: freelancer, stars: 3, body: body, status: status,
+                     flag_reason: ("spam" if status == "flagged"), created_at: created_at)
     end
 
     it "shows a flagged review with the disputed label" do
@@ -39,6 +40,40 @@ RSpec.describe "Profiles", type: :request do
 
       expect(response).to have_http_status(:ok)
       expect(response.body).not_to include("Hidden review that should not show.")
+    end
+
+    it "counts the references visitors can see and shows no average", :aggregate_failures do
+      review_with(status: "published", body: "Published review that counts.")
+      review_with(status: "flagged", body: "Flagged review that still counts.")
+      review_with(status: "hidden", body: "Hidden review that doesn't count.")
+
+      get profile_path(freelancer.slug)
+
+      page = response.parsed_body.at_css("main").text
+      expect(page).to include("See all 2 references")
+      expect(page).not_to include("3.0")
+    end
+
+    it "shows an older review's disputed label only in the full list", :aggregate_failures do
+      review_with(status: "flagged", body: "Older review from a client.", created_at: 2.days.ago)
+      review_with(status: "published", body: "Newest review from a client.", created_at: 1.day.ago)
+
+      get profile_path(freelancer.slug)
+
+      page = response.parsed_body
+      full_list = page.css("details")
+      expect(full_list.text).to include("Disputed")
+
+      full_list.remove
+      expect(page.text).not_to include("Disputed")
+    end
+
+    it "says so when there are no references yet", :aggregate_failures do
+      get profile_path(freelancer.slug)
+
+      page = response.parsed_body.at_css("main")
+      expect(page.text).to include("No references yet")
+      expect(page.at_css("details")).to be_nil
     end
 
     it "shows the demo client a notice instead of the review form on a real profile" do
