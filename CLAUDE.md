@@ -186,6 +186,15 @@ isn't loaded. The order is the scope on `has_many :links`.
 scheme, and `FORMAT` needs http(s) and a hostname with a dot and no `@`. Keep the
 form's `text_field`: `url_field` makes the browser reject `google.com`.
 
+**Profile card.** The profile shows references, not a rating: no average, and each
+reference keeps its own stars. The newest one shows in full. With two or more, a
+`<details>` opens the full list, so it needs no JavaScript. The front never says how
+many are disputed, but if the newest reference is disputed, its label shows there too.
+Both places use `reviews/_review`, so the labels can't disagree.
+`ProfilesController` calls `.load`, so `any?`, `first`, `many?` and `size` don't each run
+a query. The CSS class is `.profile-card` because Bootstrap already has `.badge`.
+Without a photo, the card shows `User#initials`.
+
 **Profile photo.** `User#avatar_url` is an optional link to an image, not an upload.
 On top of the `WebAddress` rules, `http://` becomes `https://`, and there must be
 something after the domain, so `me.jpg` fails. The check runs only when `avatar_url`
@@ -199,7 +208,7 @@ changes, so an old value can't block a password change. The profile uses a plain
   via `DELETE`. Logic lives in `Review#flag` / `#withdraw_flag` / `#flaggable?`.
 - A review can be flagged once: withdrawing keeps `flagged_at`, so no re-flag cycling.
 - Flagged reviews **stay public**, labeled "disputed", and **still count** in the
-  average. `Review.visible` (published + flagged) and `User#public_reviews` drive the
+  dashboard's average. `Review.visible` (published + flagged) and `User#public_reviews` drive the
   public profile, `average_rating`, `review_count`, and the dashboard chart.
 - Only an admin decides, and only on a flagged review, at `/admin/reviews` (oldest
   flag first). Hide → `hidden` (gone from the profile and ratings); Restore →
@@ -230,8 +239,9 @@ adding or deleting the file is the whole change.
 Colors live once, as CSS variables at the top of `application.css`, named by their job.
 `--brand` is for buttons and links, `--ink` for text, `--soft` for quieter text and
 `--error` for form errors.
-`--accent` is only for stars, and badges later: it's too light for text or buttons on
-white. Bootstrap's own classes and variables point at these, so `btn-primary` and links
+`--accent` is for the review form's stars and the disputed label, with dark text on it:
+it's too light for text or buttons on white. `--tint` is the pale box behind links and
+references. Bootstrap's own classes and variables point at these, so `btn-primary` and links
 are teal, not blue. The page color is set on `body`, not in `--bs-body-bg`, which cards
 and text boxes also use. Red buttons only mean removing something. No inline styles: they
 beat the stylesheet, so they block hover colors. When `--brand` changes, two copies need
