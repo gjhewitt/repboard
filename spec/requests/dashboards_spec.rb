@@ -103,6 +103,26 @@ RSpec.describe "Dashboards", type: :request do
       expect(response.body).to include("Rating Over Time")
     end
 
+    it "gives the rating chart a label and a table, without the empty month" do
+      second_client = User.create!(email: "second@example.com", password: "password123",
+                                   display_name: "Second Client", reviewable: false)
+      third_client = User.create!(email: "third@example.com", password: "password123",
+                                  display_name: "Third Client", reviewable: false)
+      Review.create!(reviewer: client, reviewee: freelancer, stars: 5,
+                     body: "Great work, delivered on time.", created_at: Time.utc(2026, 6, 10))
+      Review.create!(reviewer: second_client, reviewee: freelancer, stars: 4,
+                     body: "Good work, a little late.", created_at: Time.utc(2026, 6, 20))
+      Review.create!(reviewer: third_client, reviewee: freelancer, stars: 2,
+                     body: "Slow to reply to our request.", created_at: Time.utc(2026, 8, 5))
+      sign_in freelancer
+
+      get dashboard_path
+
+      rows = response.parsed_body.css("details tbody tr").map { |row| row.css("th, td").map(&:text) }
+      expect(rows).to eq([ [ "Jun 2026", "4.5" ], [ "Aug 2026", "2.0" ] ])
+      expect(response.parsed_body.at_css("[role='img'][aria-label='Line chart of average rating by month']")).to be_present
+    end
+
     it "gives the star filter a label" do
       sign_in freelancer
 

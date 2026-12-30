@@ -28,7 +28,30 @@
             <div class="card-body">
               <h2 class="card-title">Rating Over Time</h2>
               <%# The chart is drawn on a canvas, which can't read CSS variables. Keep this the same as --brand. %>
-              <%= line_chart @chart_data, colors: ["#0B5C60"] %>
+              <div role="img" aria-label="Line chart of average rating by month">
+                <%= line_chart @chart_data, colors: ["#0B5C60"] %>
+              </div>
+              <details class="mt-3">
+                <summary>See the numbers</summary>
+                <table class="table table-sm mt-2 mb-0">
+                  <caption class="visually-hidden">Average rating by month</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Month</th>
+                      <th scope="col">Average</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <%# Months with no reviews are nil, and nil.round would crash. %>
+                    <% @chart_data.compact.each do |month, average| %>
+                      <tr>
+                        <th scope="row" class="fw-normal"><%= month.strftime("%b %Y") %></th>
+                        <td><%= average.round(1) %></td>
+                      </tr>
+                    <% end %>
+                  </tbody>
+                </table>
+              </details>
             </div>
           </div>
         <% end %>
