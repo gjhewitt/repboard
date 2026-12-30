@@ -76,6 +76,13 @@ class User < ApplicationRecord
     super unless email.end_with?("@repboard.com")
   end
 
+  # First letter of the first and last names, for people without a photo.
+  def initials
+    names = display_name.split
+    names = [ names.first, names.last ] if names.many?
+    names.map { |name| name[0] }.join.upcase
+  end
+
   def average_rating
     public_reviews.average(:stars)&.round(1)
   end
