@@ -33,6 +33,7 @@
   </head>
 
   <body>
+    <a href="#main" class="visually-hidden-focusable position-absolute z-3 bg-white p-3">Skip to main content</a>
     <header role="banner">
       <nav class="navbar navbar-expand-lg bg-white px-4" aria-label="Main navigation">
         <%= link_to "RepBoard#{' - Local Dev' if Rails.env.development?}", root_path, class: "navbar-brand text-ink", "aria-label": "RepBoard home" %>
@@ -66,7 +67,7 @@
       <%= render "shared/flash_alert", type: "danger", message: alert %>
     <% end %>
 
-    <main role="main">
+    <main id="main" role="main">
       <%= yield %>
     </main>
 
