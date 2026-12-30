@@ -133,6 +133,19 @@ RSpec.describe "Dashboards", type: :request do
       expect(label&.text).to eq("Filter by stars")
     end
 
+    it "has a Filter button and star options in words" do
+      sign_in freelancer
+
+      get dashboard_path(stars: 5)
+
+      form = response.parsed_body.at_css("form:has(select[name='stars'])")
+      expect(form.css("option").map(&:text)).to eq([ "All stars", "5 stars", "4 stars", "3 stars", "2 stars", "1 star" ])
+      expect(form.at_css("option[selected]").text).to eq("5 stars")
+      button = form.at_css("input[type='submit']")
+      expect(button["value"]).to eq("Filter")
+      expect(button["name"]).to be_nil
+    end
+
     it "says no reviews match when a star filter finds nothing" do
       Review.create!(reviewer: client, reviewee: freelancer, stars: 5, body: "Great work, delivered on time.")
       sign_in freelancer

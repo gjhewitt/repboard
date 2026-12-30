@@ -58,16 +58,13 @@
 
         <div class="d-flex justify-content-between align-items-center mb-3">
           <h2 class="mb-0">My Reviews</h2>
-          <%= form_with(url: dashboard_path, method: :get, data: { controller: "auto-submit", turbo_frame: "_top" }) do |form| %>
+          <%= form_with(url: dashboard_path, method: :get, class: "d-flex gap-2") do |form| %>
             <%= form.label :stars, "Filter by stars", class: "visually-hidden" %>
-            <select name="stars" id="stars" class="form-select" data-action="change->auto-submit#submit">
-              <option value="">All Stars</option>
-              <option value="5" <%= "selected" if params[:stars] == "5" %>>⭐⭐⭐⭐⭐</option>
-              <option value="4" <%= "selected" if params[:stars] == "4" %>>⭐⭐⭐⭐</option>
-              <option value="3" <%= "selected" if params[:stars] == "3" %>>⭐⭐⭐</option>
-              <option value="2" <%= "selected" if params[:stars] == "2" %>>⭐⭐</option>
-              <option value="1" <%= "selected" if params[:stars] == "1" %>>⭐</option>
-            </select>
+            <%= form.select :stars,
+                            options_for_select(5.downto(1).map { |number| [ pluralize(number, "star"), number ] }, params[:stars]),
+                            { include_blank: "All stars" },
+                            { class: "form-select" } %>
+            <%= form.submit "Filter", name: nil, class: "btn btn-outline-primary" %>
           <% end %>
         </div>
 
