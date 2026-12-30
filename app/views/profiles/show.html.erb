@@ -11,11 +11,14 @@
     </div>
 
     <div class="profile-card-body">
-      <% if @freelancer.avatar_url.present? %>
-        <img src="<%= @freelancer.avatar_url %>" alt="Photo of <%= @freelancer.display_name %>" class="profile-card-photo">
-      <% else %>
-        <div class="profile-card-photo" aria-hidden="true"><%= @freelancer.initials %></div>
-      <% end %>
+      <div class="profile-card-top">
+        <% if @freelancer.avatar_url.present? %>
+          <img src="<%= @freelancer.avatar_url %>" alt="Photo of <%= @freelancer.display_name %>" class="profile-card-photo">
+        <% else %>
+          <div class="profile-card-photo" aria-hidden="true"><%= @freelancer.initials %></div>
+        <% end %>
+        <p class="text-muted small text-end mb-1">On RepBoard since <%= @freelancer.created_at.strftime("%b %Y") %></p>
+      </div>
 
       <h1 class="profile-card-name"><%= @freelancer.display_name %></h1>
       <p class="text-muted mb-0"><%= @freelancer.bio %></p>

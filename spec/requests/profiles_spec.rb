@@ -196,5 +196,13 @@ RSpec.describe "Profiles", type: :request do
       photo = response.parsed_body.at_css("img[src='https://example.com/me.jpg']")
       expect(photo["alt"]).to eq("Photo of Test Freelancer")
     end
+
+    it "shows the month the freelancer joined" do
+      freelancer.update!(created_at: Time.utc(2026, 6, 15))
+
+      get profile_path(freelancer.slug)
+
+      expect(response.parsed_body.at_css("main").text).to include("On RepBoard since Jun 2026")
+    end
   end
 end
