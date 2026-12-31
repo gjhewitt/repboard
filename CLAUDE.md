@@ -186,8 +186,10 @@ isn't loaded. The order is the scope on `has_many :links`.
 `rel="nofollow ugc noopener"`.
 `WebAddress` (`app/models/web_address.rb`) holds the URL rules `Link#url` and
 `User#avatar_url` share: `clean` strips spaces and adds `https://` when there's no
-scheme, and `FORMAT` needs http(s) and a hostname with a dot and no `@`. Keep the
-form's `text_field`: `url_field` makes the browser reject `google.com`.
+scheme, and `FORMAT` needs http(s) and a hostname with a dot and no `@`. Keep
+`as: :string` on the photo and link address boxes: without it, simple_form makes them
+`type="url"` and the browser rejects `google.com`. New link boxes need `required: false`.
+`Link` requires both fields, so without it every empty row is required and nobody can save.
 
 **Profile card.** The profile shows references, not a rating: no average, and each
 reference keeps its own stars. The newest one shows in full. With two or more, a
@@ -259,6 +261,17 @@ dashboard's emoji and the star picker in `reviews/_form`.
 **Text for screen readers.** The dashboard chart has a `role="img"` label, and "See the
 numbers" repeats it as a table. Keep the table outside that div, because everything inside
 an "img" is read as one picture. Empty months are `nil`, so the table uses `.compact`.
+
+**Forms.** `config/initializers/simple_form.rb` sets up every simple_form box. It adds
+`form-label`, `form-control` and `is-invalid`, so don't type those on an input. Its
+`DescribedBy` component gives each hint and error an id and lists them in the box's
+`aria-describedby`, hint first, so screen readers read them out. Keep `b.use :described_by`
+above `b.use :input`, or the box is drawn without it. A box is required when the model
+validates its presence, unless the form says `required: false`. `browser_validations = true`
+lets the browser stop a blank required box. The `rails_db` gem turns that off in its own
+simple_form settings, and only development loads that gem. It also sets `boolean_style`, so
+set that here before adding a checkbox with `f.input`. Restart the server after changing this
+file. The review, flag and star filter forms use `form_with`, so they get none of this.
 
 **Counter caches.** `reviews_given_count` / `reviews_received_count` / `links_count`
 count every row regardless of `status`. Any "how many public reviews" question needs a
