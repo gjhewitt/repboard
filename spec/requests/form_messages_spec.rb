@@ -18,6 +18,14 @@ RSpec.describe "Form messages", type: :request do
       expect(name_box["aria-invalid"]).to eq("true")
       expect(messages_for(name_box)).to eq([ "can't be blank" ])
     end
+
+    it "gives the browser the model's length limits" do
+      get new_user_registration_path
+
+      expect(box("user[display_name]")["maxlength"]).to eq("60")
+      expect(box("user[bio]")["maxlength"]).to eq("500")
+      expect(box("user[password]")["minlength"]).to eq("6")
+    end
   end
 
   describe "Settings" do

@@ -266,12 +266,15 @@ an "img" is read as one picture. Empty months are `nil`, so the table uses `.com
 `form-label`, `form-control` and `is-invalid`, so don't type those on an input. Its
 `DescribedBy` component gives each hint and error an id and lists them in the box's
 `aria-describedby`, hint first, so screen readers read them out. Keep `b.use :described_by`
-above `b.use :input`, or the box is drawn without it. A box is required when the model
-validates its presence, unless the form says `required: false`. `browser_validations = true`
-lets the browser stop a blank required box. The `rails_db` gem turns that off in its own
-simple_form settings, and only development loads that gem. It also sets `boolean_style`, so
-set that here before adding a checkbox with `f.input`. Restart the server after changing this
-file. The review, flag and star filter forms use `form_with`, so they get none of this.
+above `b.use :input`, or the box is drawn without it. The wrapper replaces simple_form's
+defaults, so anything it doesn't list is off. That's why it lists `:maxlength` and
+`:minlength`, which copy the model's length limits to the box. A box is required when the
+model validates its presence, unless the form says `required: false`.
+`browser_validations = true` lets the browser stop a blank required box. The `rails_db` gem
+turns that off in its own simple_form settings, and only development loads that gem. It also
+sets `boolean_style`, so set that here before adding a checkbox with `f.input`. Restart the
+server after changing this file. The review, flag and star filter forms use `form_with`, so
+they get none of this.
 
 **Counter caches.** `reviews_given_count` / `reviews_received_count` / `links_count`
 count every row regardless of `status`. Any "how many public reviews" question needs a
