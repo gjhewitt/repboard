@@ -38,7 +38,7 @@
           <div class="card border-0 shadow-sm">
             <div class="card-body text-center py-5">
               <p class="text-muted mb-3">You haven't submitted any reviews yet.</p>
-              <%= link_to "Find a Freelancer", root_path, class: "btn btn-primary btn-sm" %>
+              <%= link_to "See a demo profile", profile_path(User::DEMO_PROFILE_SLUG), class: "btn btn-primary btn-sm" %>
             </div>
           </div>
         <% end %>

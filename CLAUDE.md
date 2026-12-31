@@ -85,7 +85,8 @@ whether it serves the product or just my curiosity:
 - `bin/rails demo_data` (`lib/tasks/demo_data.rake`) — **safe.** Idempotent. On every
   run it enforces the public demo accounts' display name, bio, `reviewable`, and
   `admin: false`, sets the demo account's slug to `User::DEMO_PROFILE_SLUG`
-  (`/profile/demo`, which the landing page links to), and resets the password only
+  (`/profile/demo`, which the landing page, the footer and an empty client dashboard
+  link to), and resets the password only
   if it no longer matches the one published in the bio. Creates `client@repboard.com`,
   5 demo clients, 8 demo freelancers (`demo.freelancer.N@`), and 20 fixed reviews
   whose stars and text it also enforces (one flagged `not_a_client` on the demo
@@ -242,6 +243,13 @@ settings are hand-written named routes.
 pagination, Chartkick monthly average, flag/withdraw controls) and `/client-dashboard`
 (client: reviews given). The freelancer dashboard and profile eager-load `:reviewer`;
 keep it that way.
+
+**The home page is for visitors.** `HomeController#index` redirects signed-in people:
+freelancers to `/dashboard`, everyone else to `/client-dashboard`. Don't send everyone to
+`/dashboard`. `DashboardPolicy` refuses clients, and a refusal goes to `root_path`, so they
+would loop forever. Messages survive the extra redirect without `flash.keep`, because
+`HomeController` doesn't read them before it redirects. In specs, don't use `root_path` to
+check the navbar for someone signed in: it's a redirect with no navbar.
 
 **Stars.** `reviews/_stars` is the only place that draws a review's stars. It takes
 `stars` and has `role="img"` with a label, so screen readers say "4 out of 5 stars". Two

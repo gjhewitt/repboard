@@ -14,7 +14,7 @@ RSpec.describe "Account page", type: :request do
     it "shows for a signed-in freelancer" do
       sign_in freelancer
 
-      get root_path
+      get dashboard_path
 
       expect(response.body).to include('href="/users/edit"')
     end
@@ -22,7 +22,7 @@ RSpec.describe "Account page", type: :request do
     it "shows for a signed-in client" do
       sign_in client
 
-      get root_path
+      get client_dashboard_path
 
       expect(response.body).to include('href="/users/edit"')
     end

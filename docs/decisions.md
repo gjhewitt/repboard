@@ -531,3 +531,29 @@ that a profile is new.
 **How I'd say it in an interview:** "Someone could delete their account to lose a bad
 reference. I can't really stop that, because they can always use another email. So I show
 when the account was made, and visitors can decide what a new profile means to them."
+
+## Redirect signed-in people from the home page, not from Devise (2026-12-30)
+
+**Decision:** `HomeController#index` sends signed-in people to their dashboard.
+Freelancers go to `/dashboard` and everyone else goes to `/client-dashboard`.
+
+**Alternatives considered:**
+- *Devise's `after_sign_in_path_for`.* It's the usual place to choose where people go after
+  signing in. But it only runs around signing in, so clicking RepBoard in the navbar later
+  would still show the sales page.
+- *Send everyone to `/dashboard`.* It's simpler, but only freelancers are allowed there. A
+  client would be refused and sent to the home page, which would send them to `/dashboard`
+  again, forever.
+- *Use both the redirect and the Devise method.* It would save one redirect after signing
+  in, but the same rule would live in two places.
+
+**Why:** The home page explains RepBoard to people who don't have an account yet. Signed-in
+people don't need it, however they get there. With the rule in the home page's own
+controller, signing in, clicking the logo and typing the address all work the same way. The
+cost is one extra redirect after signing in. Signed-in people also can't see the home page
+without signing out, so I added a demo profile link to the footer.
+
+**How I'd say it in an interview:** "I could have used Devise's after-sign-in method, but
+that only covers signing in. I wanted the same thing to happen when someone clicks the logo,
+so I put the redirect in the home page's controller. I also had to send clients to a
+different page, or they'd have been stuck in a redirect loop."
