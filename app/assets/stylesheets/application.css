@@ -21,6 +21,7 @@
   --field-border: #778F8B;
   --page-bg: #EEF3F1;
   --tint: #EAF2F0;
+  --strap: #3A9A95;
 }
 
 /* Bootstrap's own buttons in RepBoard's colors. Bootstrap writes its blue inside each
@@ -236,6 +237,8 @@ h1, h2, h3, h4, h5, h6,
 /* overflow-wrap breaks a very long name instead of letting it run off the card. */
 .profile-card-name {
   margin: 12px 0 8px;
+  font-family: "Bricolage Grotesque", system-ui, sans-serif;
+  font-weight: 700;
   font-size: 2.25rem;
   line-height: 1.05;
   letter-spacing: -0.035em;
@@ -246,7 +249,7 @@ h1, h2, h3, h4, h5, h6,
   display: flex;
   align-items: center;
   min-height: 44px;
-  padding: 0 16px;
+  padding: 6px 16px;
   border-radius: 14px;
   background-color: var(--tint);
   color: var(--ink);
@@ -301,4 +304,109 @@ h1, h2, h3, h4, h5, h6,
 
 [data-star-rating-target="star"].selected {
   color: var(--accent);
+}
+
+/* A signed-in page with a card hanging from a lanyard. On a phone the card goes on top.
+   On a computer it sits on the left. minmax(0, 1fr) lets the form shrink to fit. */
+.lanyard-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px 76px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.lanyard-card {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+  padding-top: 84px;
+}
+
+/* The strap. It's 110px so it ends inside the card's slot. */
+.lanyard-card::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: calc(50% - 23px);
+  width: 46px;
+  height: 110px;
+  background: linear-gradient(to right,
+    var(--brand) 6px, var(--strap) 6px 9px, var(--brand) 9px 37px, var(--strap) 37px 40px, var(--brand) 40px);
+}
+
+.lanyard-heading {
+  font-size: clamp(2.875rem, 6vw, 4.25rem);
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+}
+
+/* The white panel around a form, with bigger boxes. */
+.card-form {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  margin-top: 30px;
+  padding: 24px 20px;
+  border-radius: 26px;
+  background-color: white;
+}
+
+.card-form .form-label,
+.card-form-heading {
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.card-form-heading {
+  margin-bottom: 0;
+}
+
+.card-form .form-control {
+  padding: 10px 14px;
+  border-width: 2px;
+  border-radius: 14px;
+}
+
+.card-form .btn {
+  border-radius: 14px;
+  font-weight: 700;
+}
+
+.card-form-link {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+@media (min-width: 992px) {
+  .lanyard-page {
+    grid-template-columns: 340px minmax(0, 1fr);
+  }
+
+  .lanyard-main {
+    padding-top: 84px;
+  }
+
+  .card-form {
+    padding: 32px 34px;
+  }
+}
+
+@media (min-width: 576px) {
+  .card-form-link {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
+}
+
+/* Breaks a very long word instead of letting it run off the card or the form. */
+.profile-card p,
+.profile-card-link,
+.card-form-link label {
+  overflow-wrap: anywhere;
 }

@@ -1,84 +1,78 @@
 <% content_for :title, "Settings" %>
-<div class="container-fluid py-5 min-vh-100">
-  <div class="container">
-    <div class="row justify-content-center">
-      <div class="col-md-7">
-        <div class="card shadow-sm">
-          <div class="card-body p-4">
-            <h1 class="card-title h2 mb-4 fw-bold">Profile Settings</h1>
-
-            <%= simple_form_for @user, url: settings_path, method: :patch do |f| %>
-
-              <%= render "shared/form_errors", record: @user %>
-
-              <h2 class="h5 fw-bold mb-3 text-brand">Profile Photo</h2>
-              <div class="mb-4">
-                <%= f.input :avatar_url,
-                            as: :string,
-                            label: "Photo URL",
-                            hint: "Optional. Link to the photo itself, not the page it's on. On GitHub, that's github.com/your-username.png.",
-                            placeholder: "https://example.com/your-photo.jpg",
-                            input_html: { inputmode: "url" } %>
-              </div>
-
-              <h2 class="h5 fw-bold mb-3 text-brand">Basic Info</h2>
-              <div class="mb-3">
-                <%= f.input :display_name,
-                            label: "Your Name",
-                            input_html: { autocomplete: "name" } %>
-              </div>
-
-              <div class="mb-4">
-                <%= f.input :bio,
-                            label: "Short Bio",
-                            input_html: { rows: 3 } %>
-              </div>
-
-              <h2 class="h5 fw-bold mb-3 text-brand">Your Links</h2>
-              <div class="form-text mb-3">Add up to <%= User::MAX_LINKS %> links to your portfolio, LinkedIn, GitHub, or any other site.</div>
-
-              <%= f.simple_fields_for :links do |link_form| %>
-                <div class="row mb-2">
-                  <div class="col-4">
-                    <%= link_form.input :label,
-                                        required: false,
-                                        label: "Link #{link_form.index + 1} label",
-                                        label_html: { class: "visually-hidden" },
-                                        placeholder: "Label (e.g. LinkedIn)" %>
-                  </div>
-                  <div class="col-8">
-                    <%= link_form.input :url,
-                                        as: :string,
-                                        required: false,
-                                        label: "Link #{link_form.index + 1} address",
-                                        label_html: { class: "visually-hidden" },
-                                        placeholder: "example.com",
-                                        input_html: { inputmode: "url" } %>
-                    <% if link_form.object.persisted? %>
-                      <div class="form-check mt-1">
-                        <%= link_form.check_box :_destroy, class: "form-check-input" %>
-                        <%= link_form.label :_destroy, "Remove this link", class: "form-check-label" %>
-                      </div>
-                    <% end %>
-                  </div>
-                </div>
-              <% end %>
-
-              <% if policy(@user).update? %>
-                <div class="d-grid mt-4">
-                  <%= f.submit "Save Profile", class: "btn btn-primary btn-lg" %>
-                </div>
-              <% else %>
-                <div class="alert alert-secondary small mt-4 mb-0">
-                  This is a public demo account, so its settings are read-only.
-                  Sign out and sign up to build your own profile.
-                </div>
-              <% end %>
-
+<div class="lanyard-page">
+  <%# A section, not an aside: an aside is its own landmark, so it shouldn't sit inside main. %>
+  <section class="lanyard-card" aria-label="Your card">
+    <div class="profile-card">
+      <%= render layout: "profiles/card_top", locals: { freelancer: @user } do %>
+        <%# Plain text, not links. After a failed save these can hold an address that was refused. %>
+        <% links = @user.links.select { |link| link.label.present? } %>
+        <% if links.any? %>
+          <div class="d-flex flex-wrap gap-2 mt-3">
+            <% links.each do |link| %>
+              <span class="profile-card-link"><%= link.label %></span>
             <% end %>
           </div>
-        </div>
-      </div>
+        <% end %>
+
+        <p class="reference fw-bold mb-0"><%= pluralize(@user.review_count, "reference") %></p>
+      <% end %>
     </div>
+  </section>
+
+  <div class="lanyard-main">
+    <h1 class="lanyard-heading">Edit your card</h1>
+    <p class="lead text-muted">This is what clients see.</p>
+
+    <%= simple_form_for @user, url: settings_path, method: :patch, html: { class: "card-form" } do |f| %>
+      <%= render "shared/form_errors", record: @user %>
+
+      <%= f.input :display_name, label: "Your name", input_html: { autocomplete: "name" } %>
+
+      <%= f.input :bio, label: "Short bio", input_html: { rows: 4 } %>
+
+      <%= f.input :avatar_url,
+                  as: :string,
+                  label: "Photo URL",
+                  hint: "Optional. Link to the photo itself, not the page it's on. On GitHub, that's github.com/your-username.png.",
+                  placeholder: "https://example.com/your-photo.jpg",
+                  input_html: { inputmode: "url" } %>
+
+      <div>
+        <h2 class="card-form-heading">Links</h2>
+        <p class="hint mt-0 mb-2">Up to <%= User::MAX_LINKS %>. Your portfolio, GitHub, LinkedIn or any other site.</p>
+
+        <%= f.simple_fields_for :links do |link_form| %>
+          <div class="card-form-link">
+            <%= link_form.input :label,
+                                required: false,
+                                label: "Link #{link_form.index + 1} label",
+                                label_html: { class: "visually-hidden" },
+                                placeholder: "Label" %>
+            <%= link_form.input :url,
+                                as: :string,
+                                required: false,
+                                label: "Link #{link_form.index + 1} address",
+                                label_html: { class: "visually-hidden" },
+                                placeholder: "example.com",
+                                input_html: { inputmode: "url" } %>
+            <% if link_form.object.persisted? %>
+              <div class="form-check">
+                <%= link_form.check_box :_destroy, class: "form-check-input" %>
+                <%= link_form.label :_destroy, "Remove #{link_form.object.label_was}", class: "form-check-label" %>
+              </div>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+
+      <% if policy(@user).update? %>
+        <div><%= f.submit "Save your card", class: "btn btn-primary btn-lg" %></div>
+      <% else %>
+        <div class="alert alert-secondary small mb-0">
+          This is a public demo account, so its settings are read-only.
+          Sign out and sign up to build your own profile.
+        </div>
+      <% end %>
+    <% end %>
   </div>
 </div>

@@ -7,24 +7,7 @@
   <% end %>
 
   <div class="profile-card">
-    <div class="profile-card-band" aria-hidden="true">
-      <span class="profile-card-slot"></span>
-    </div>
-
-    <div class="profile-card-body">
-      <div class="profile-card-top">
-        <div class="profile-card-photo">
-          <span aria-hidden="true"><%= @freelancer.initials %></span>
-          <% if @freelancer.avatar_url.present? %>
-            <img src="<%= @freelancer.avatar_url %>" alt="Photo of <%= @freelancer.display_name %>" data-controller="photo" data-action="error->photo#remove">
-          <% end %>
-        </div>
-        <p class="text-muted small text-end mb-1">On RepBoard since <%= @freelancer.created_at.strftime("%b %Y") %></p>
-      </div>
-
-      <h1 class="profile-card-name"><%= @freelancer.display_name %></h1>
-      <p class="text-muted mb-0"><%= @freelancer.bio %></p>
-
+    <%= render layout: "profiles/card_top", locals: { freelancer: @freelancer, name_tag: :h1 } do %>
       <% if @freelancer.links.any? %>
         <div class="d-flex flex-wrap gap-2 mt-3">
           <% @freelancer.links.each do |link| %>
@@ -54,7 +37,7 @@
       <% end %>
 
       <%= render "shared/copy_link_button", url: profile_url(@freelancer.slug), label: "Copy link", button_class: "btn-tint w-100 mt-3" %>
-    </div>
+    <% end %>
   </div>
 
   <div class="mt-4">

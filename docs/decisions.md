@@ -609,3 +609,28 @@ JavaScript. Without it, the title and the list still work.
 search the page to find out why. I made one partial that lists the errors, changes the page
 title and moves focus to the list. I used a small Stimulus controller for the focus, because
 one of those pages already uses autofocus on a text box, and you can only have one."
+
+## Use one partial for the top of the card on the profile and Settings (2026-12-31)
+
+**Decision:** `profiles/_card_top` draws the band, photo, join date, name and bio. The profile
+and Settings both use it with `render layout:`, and each page passes in its own bottom half.
+
+**Alternatives considered:**
+- *Copy the HTML into Settings.* It's quicker. But if I changed one card and forgot the other,
+  Settings would say "This is what clients see" and be wrong.
+- *Share the whole card.* The bottom halves do different jobs. The profile has real links,
+  references and a "Copy link" button. Settings has plain text and a count. One partial for
+  both would need a check for every difference.
+- *Show the real profile in an iframe.* It would always match. But it loads a second page,
+  navbar included, and it couldn't change while someone types, which is the next task.
+
+**Why:** The two cards have to match, so the part they share lives in one place. The links are
+different on purpose. After a failed save, the page still holds what was typed, even an address
+that was refused. The profile only shows saved links, which passed the checks, so those can be
+real links. The cost is that `render layout:` with a block is harder to follow than a plain
+partial.
+
+**How I'd say it in an interview:** "Settings shows you the card clients see, so it has to match
+the real one. I put the top half in one partial, and each page passes in its own bottom half. On
+Settings the links are plain text, because after a failed save the page can still hold an
+address I refused."

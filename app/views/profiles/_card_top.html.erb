@@ -1,0 +1,21 @@
+<%# locals: (freelancer:, name_tag: :p) %>
+<div class="profile-card-band" aria-hidden="true">
+  <span class="profile-card-slot"></span>
+</div>
+
+<div class="profile-card-body">
+  <div class="profile-card-top">
+    <div class="profile-card-photo">
+      <span aria-hidden="true"><%= freelancer.initials %></span>
+      <% if freelancer.avatar_url.present? %>
+        <img src="<%= freelancer.avatar_url %>" alt="Photo of <%= freelancer.display_name %>" data-controller="photo" data-action="error->photo#remove">
+      <% end %>
+    </div>
+    <p class="text-muted small text-end mb-1">On RepBoard since <%= freelancer.created_at.strftime("%b %Y") %></p>
+  </div>
+
+  <%= content_tag name_tag, freelancer.display_name, class: "profile-card-name" %>
+  <p class="text-muted mb-0"><%= freelancer.bio %></p>
+
+  <%= yield %>
+</div>
