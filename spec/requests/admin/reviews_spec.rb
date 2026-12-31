@@ -152,7 +152,7 @@ RSpec.describe "Admin::Reviews", type: :request do
     it "shows for an admin" do
       sign_in admin
 
-      get root_path
+      get client_dashboard_path
 
       expect(response.body).to include(admin_reviews_path)
     end
@@ -160,7 +160,7 @@ RSpec.describe "Admin::Reviews", type: :request do
     it "is hidden from everyone else" do
       sign_in freelancer
 
-      get root_path
+      get dashboard_path
 
       expect(response.body).not_to include(admin_reviews_path)
     end
