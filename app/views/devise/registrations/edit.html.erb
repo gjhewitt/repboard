@@ -1,7 +1,7 @@
 <%= render layout: "devise/shared/card", locals: { title: "Your account", width: "col-md-6" } do %>
   <% if policy(resource).update? %>
     <%= simple_form_for(resource, as: resource_name, url: registration_path(resource_name), html: { method: :put }) do |f| %>
-      <%= f.error_notification role: "alert" %>
+      <%= render "shared/form_errors", record: resource %>
 
       <div class="mb-3">
         <%= f.input :email,

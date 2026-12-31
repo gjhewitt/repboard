@@ -33,7 +33,6 @@ SimpleForm.setup do |config|
   end
 
   config.button_class = "btn"
-  config.error_notification_class = "alert alert-danger"
   # Lets the browser stop a form with an empty required box, the same in development and on the live site.
   config.browser_validations = true
 end

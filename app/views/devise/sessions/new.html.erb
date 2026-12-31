@@ -1,7 +1,5 @@
 <%= render layout: "devise/shared/card", locals: { title: "Sign In" } do %>
   <%= simple_form_for(resource, as: resource_name, url: session_path(resource_name)) do |f| %>
-    <%= f.error_notification role: "alert" %>
-
     <div class="mb-3">
       <%= f.input :email,
                   required: false,
