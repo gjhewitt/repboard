@@ -1,12 +1,12 @@
 <%= render layout: "devise/shared/card", locals: { title: "Your account", width: "col-md-6" } do %>
   <% if policy(resource).update? %>
     <%= simple_form_for(resource, as: resource_name, url: registration_path(resource_name), html: { method: :put }) do |f| %>
-      <%= f.error_notification class: "alert alert-danger" %>
+      <%= f.error_notification role: "alert" %>
 
       <div class="mb-3">
         <%= f.input :email,
                     required: true,
-                    input_html: { autocomplete: "email", class: "form-control" } %>
+                    input_html: { autocomplete: "email" } %>
       </div>
 
       <% if devise_mapping.confirmable? && resource.pending_reconfirmation? %>
@@ -17,20 +17,20 @@
         <%= f.input :password,
                     hint: "Leave it blank if you don't want to change it",
                     required: false,
-                    input_html: { autocomplete: "new-password", class: "form-control" } %>
+                    input_html: { autocomplete: "new-password" } %>
       </div>
 
       <div class="mb-3">
         <%= f.input :password_confirmation,
                     required: false,
-                    input_html: { autocomplete: "new-password", class: "form-control" } %>
+                    input_html: { autocomplete: "new-password" } %>
       </div>
 
       <div class="mb-3">
         <%= f.input :current_password,
                     hint: "We need your current password to confirm your changes",
                     required: true,
-                    input_html: { autocomplete: "current-password", class: "form-control" } %>
+                    input_html: { autocomplete: "current-password" } %>
       </div>
 
       <div class="d-grid mt-4">

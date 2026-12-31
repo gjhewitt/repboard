@@ -114,8 +114,8 @@ h1, h2, h3, h4, h5, h6,
   border-color: var(--brand);
 }
 
-/* simple_form puts each hint and error in a <span> next to its text box. This moves them
-   to their own line below it. */
+/* The hint and error under each simple_form text box. config/initializers/simple_form.rb
+   puts each one in a <div>. */
 .hint,
 .error {
   display: block;
