@@ -557,3 +557,28 @@ without signing out, so I added a demo profile link to the footer.
 that only covers signing in. I wanted the same thing to happen when someone clicks the logo,
 so I put the redirect in the home page's controller. I also had to send clients to a
 different page, or they'd have been stuck in a redirect loop."
+
+## Tie hints and errors to their boxes with a small simple_form add-on (2026-12-30)
+
+**Decision:** `config/initializers/simple_form.rb` adds a component called `DescribedBy`. It
+gives each hint and error an id, and lists those ids in the box's `aria-describedby`. The
+hint goes first, then the error. Settings now uses simple_form too, so it gets the same thing.
+
+**Alternatives considered:**
+- *Type `aria-describedby` on every box.* It needs no add-on. But an error is only there
+  sometimes, so every box would need its own check and matching ids. If I forgot one, the
+  page would look fine and only screen reader users would notice.
+- *Upgrade simple_form.* The newest version (5.4.1) still doesn't add `aria-describedby`.
+- *Use `aria-errormessage`.* It's made for errors, but screen readers don't read it out as
+  reliably.
+
+**Why:** Screen readers said a box was wrong, but not why. With one component, every
+simple_form box gets the fix, including ones I add later. The hint goes first because that's
+the order on the page, and GOV.UK's forms do the same. The cost is about 20 lines that depend
+on how simple_form works inside, so an upgrade could break them. `form_messages_spec.rb`
+would catch that, because it follows each id to the words a screen reader would read.
+
+**How I'd say it in an interview:** "Our forms showed errors, but a screen reader couldn't
+tell which error went with which box. simple_form doesn't connect them, so I added a small
+component that does. I put it in one place because typing it on every box is easy to forget,
+and you can't see the mistake by looking at the page."
