@@ -9,16 +9,7 @@
 
             <%= simple_form_for @user, url: settings_path, method: :patch do |f| %>
 
-              <% if @user.errors.any? %>
-                <div class="alert alert-danger" role="alert">
-                  <p class="mb-1">Your changes weren't saved:</p>
-                  <ul class="mb-0">
-                    <% @user.errors.full_messages.uniq.each do |message| %>
-                      <li><%= message %></li>
-                    <% end %>
-                  </ul>
-                </div>
-              <% end %>
+              <%= render "shared/form_errors", record: @user %>
 
               <h2 class="h5 fw-bold mb-3 text-brand">Profile Photo</h2>
               <div class="mb-4">

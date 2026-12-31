@@ -127,6 +127,13 @@ RSpec.describe User, type: :model do
     end
   end
 
+  it "counts a line break in the bio as one character, like the browser does" do
+    user = User.new(email: "bio@example.com", password: "password123",
+                    display_name: "Bio Tester", bio: "#{"a" * 498}\r\nb")
+
+    expect(user).to be_valid
+  end
+
   describe "cleaning up the photo URL" do
     it "adds https:// when it's missing" do
       expect(User.new(avatar_url: "example.com/me.jpg").avatar_url).to eq("https://example.com/me.jpg")

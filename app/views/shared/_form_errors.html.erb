@@ -1,0 +1,16 @@
+<%# locals: (record:) %>
+<% if record.errors.any? %>
+  <% content_for :title_prefix, "Error: " %>
+  <%# The alert has its own div inside the one that gets focus, like GOV.UK's. On the same
+      div, a screen reader can miss part of the list. %>
+  <div class="alert alert-danger" tabindex="-1" data-controller="focus">
+    <div role="alert">
+      <p class="mb-1">Please fix these problems:</p>
+      <ul class="mb-0">
+        <% record.errors.full_messages.uniq.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  </div>
+<% end %>

@@ -275,6 +275,12 @@ turns that off in its own simple_form settings, and only development loads that 
 sets `boolean_style`, so set that here before adding a checkbox with `f.input`. Restart the
 server after changing this file. The review, flag and star filter forms use `form_with`, so
 they get none of this.
+Every new form for a record starts with `render "shared/form_errors", record: @user`, inside
+the form. It needs the record. After a failed save it lists the problems, puts "Error: " at
+the front of the page title (through `content_for :title_prefix`) and moves focus to the list
+with `focus_controller.js`. Keep `role="alert"` on the inner div and the focus on the outer
+one. Sign in and "Forgot your password?" don't use it, because they never have errors on the
+record: a wrong password is a flash message, and `config.paranoid` clears the others.
 
 **Counter caches.** `reviews_given_count` / `reviews_received_count` / `links_count`
 count every row regardless of `status`. Any "how many public reviews" question needs a

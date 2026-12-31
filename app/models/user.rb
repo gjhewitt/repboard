@@ -44,6 +44,9 @@ class User < ApplicationRecord
 
   # The site is https, so an http:// photo might not show. Links can stay http://.
   normalizes :avatar_url, with: ->(url) { WebAddress.clean(url).sub(/\Ahttp:/i, "https:") }
+  # The bio box counts a line break as 1 character, but the browser sends 2 (\r\n).
+  # Without this, a bio the box allows can be refused as too long.
+  normalizes :bio, with: ->(bio) { bio.gsub("\r\n", "\n") }
 
   has_many :reviews_given, class_name: "Review", foreign_key: "reviewer_id", dependent: :destroy
   has_many :reviews_received, class_name: "Review", foreign_key: "reviewee_id", dependent: :destroy

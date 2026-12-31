@@ -1,9 +1,8 @@
 <%= render layout: "devise/shared/card", locals: { title: "Change your password" } do %>
   <%= simple_form_for(resource, as: resource_name, url: password_path(resource_name), html: { method: :put }) do |f| %>
-    <%= f.error_notification role: "alert" %>
+    <%= render "shared/form_errors", record: resource %>
 
     <%= f.hidden_field :reset_password_token %>
-    <%= f.full_error :reset_password_token, class: "mb-3" %>
 
     <div class="mb-3">
       <%= f.input :password,

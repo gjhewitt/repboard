@@ -582,3 +582,30 @@ would catch that, because it follows each id to the words a screen reader would 
 tell which error went with which box. simple_form doesn't connect them, so I added a small
 component that does. I put it in one place because typing it on every box is easy to forget,
 and you can't see the mistake by looking at the page."
+
+## Show form errors with one shared partial, and move focus to it (2026-12-31)
+
+**Decision:** `shared/_form_errors` takes a record and lists what's wrong with it. It also
+puts "Error: " at the front of the page title, and a small Stimulus controller moves focus to
+the list. Settings, sign up, Account and the change password page all use it.
+
+**Alternatives considered:**
+- *Keep a list in each form.* That's how it was. Settings listed the problems, but the other
+  forms only said "Please review the problems below:". A new form could forget it again.
+- *Keep simple_form's `f.error_notification`.* It shows one sentence. It doesn't list the
+  problems, change the title or move focus.
+- *Use the `autofocus` attribute on the list.* It needs no JavaScript. But the change password
+  page already has `autofocus` on its first box, and HTML allows only one per page. I'd have
+  to turn that one off whenever there are errors.
+- *Put `role="alert"` and the focus on the same div.* It's one div less. GOV.UK keeps them
+  apart, because a screen reader can miss part of the message when both happen at once.
+
+**Why:** After a failed save the whole page reloads, and a screen reader starts again from the
+top. Now the title says there's an error, and focus goes straight to the list. With one
+partial, every form that uses it gets all three. The cost is that moving focus needs
+JavaScript. Without it, the title and the list still work.
+
+**How I'd say it in an interview:** "When a save failed, someone using a screen reader had to
+search the page to find out why. I made one partial that lists the errors, changes the page
+title and moves focus to the list. I used a small Stimulus controller for the focus, because
+one of those pages already uses autofocus on a text box, and you can only have one."

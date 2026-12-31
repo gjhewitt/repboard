@@ -1,7 +1,5 @@
 <%= render layout: "devise/shared/card", locals: { title: "Forgot your password?" } do %>
   <%= simple_form_for(resource, as: resource_name, url: password_path(resource_name), html: { method: :post }) do |f| %>
-    <%= f.error_notification role: "alert" %>
-
     <div class="mb-3">
       <%= f.input :email,
                   required: true,

@@ -1,6 +1,6 @@
 <%= render layout: "devise/shared/card", locals: { title: "Create Your Account", width: "col-md-6" } do %>
   <%= simple_form_for(resource, as: resource_name, url: registration_path(resource_name)) do |f| %>
-    <%= f.error_notification role: "alert" %>
+    <%= render "shared/form_errors", record: resource %>
 
     <div class="mb-3">
       <%= f.input :display_name,
