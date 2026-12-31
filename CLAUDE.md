@@ -212,6 +212,21 @@ It and the copy buttons on both dashboards use `shared/_copy_link_button`, which
 Its empty `role="status"` element has to be on the page before the click, because screen
 readers announce changes to it. `clipboard_controller.js` writes "Copied!" there too.
 
+**The card on Settings.** `profiles/_card_top` draws the top of the card (band, photo, date,
+name and bio) for the profile and `/settings`. Use it with `render layout:` and a block. The
+block is the bottom of the card, which is different on each page. The name is a `p` unless
+you pass `name_tag`. The profile passes `:h1`, but on Settings the `h1` is "Edit your card".
+Links on the Settings card are plain text. After a failed save, `@user` still holds what was
+typed, even a refused address like `javascript:alert(1)`. Skip links with no label too,
+because the controller adds blank ones to fill the form.
+
+**The lanyard layout.** `.lanyard-page` is for signed-in pages with a card hanging from a
+strap. `.lanyard-card` holds the card and `.lanyard-main` holds the rest. The card is on top
+on phones and on the left from 992px. The strap is `.lanyard-card::before`. It starts at the
+navbar, so don't add space above `.lanyard-page`. If the card's slot moves, change the
+strap's 110px too. The card goes in a `section`, not an `aside`, because an `aside` is its
+own landmark and shouldn't sit inside `main`. `.card-form` is the white panel around the form.
+
 **Profile photo.** `User#avatar_url` is an optional link to an image, not an upload.
 On top of the `WebAddress` rules, `http://` becomes `https://`, and there must be
 something after the domain, so `me.jpg` fails. The check runs only when `avatar_url`
@@ -295,12 +310,13 @@ Colors live once, as CSS variables at the top of `application.css`, named by the
 checkboxes. Keep it at least 3 to 1 on both white and `--page-bg`.
 `--accent` is for the review form's stars and the disputed label, with dark text on it:
 it's too light for text or buttons on white. `--tint` is the pale box behind links and
-references. Bootstrap's own classes and variables point at these, so `btn-primary` and links
-are teal, not blue. The page color is set on `body`, not in `--bs-body-bg`, which cards
-and text boxes also use. Red buttons only mean removing something. No inline styles: they
-beat the stylesheet, so they block hover colors. When `--brand` changes, two copies need
-changing by hand: the dashboard chart's hex, because a canvas can't read CSS variables,
-and the `--bs-link-*-rgb` numbers in `application.css`.
+references. `--strap` is the thin stripe on the lanyard. Bootstrap's own classes and
+variables point at these, so `btn-primary` and links are teal, not blue. The page color is
+set on `body`, not in `--bs-body-bg`, which cards and text boxes also use. Red buttons only
+mean removing something. No inline styles: they beat the stylesheet, so they block hover
+colors. When `--brand` changes, two copies need changing by hand: the dashboard chart's hex,
+because a canvas can't read CSS variables, and the `--bs-link-*-rgb` numbers in
+`application.css`.
 Fonts come from Google Fonts, loaded in the layout: Bricolage Grotesque (700) for
 headings, Figtree (400 and 700) for everything else. To use another weight, add it to
 that link first.

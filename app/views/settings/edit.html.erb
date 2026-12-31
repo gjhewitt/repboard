@@ -1,6 +1,6 @@
 <% content_for :title, "Settings" %>
 <div class="lanyard-page">
-  <%# A section, not an aside: an aside isn't allowed to sit inside main. %>
+  <%# A section, not an aside: an aside is its own landmark, so it shouldn't sit inside main. %>
   <section class="lanyard-card" aria-label="Your card">
     <div class="profile-card">
       <%= render layout: "profiles/card_top", locals: { freelancer: @user } do %>
