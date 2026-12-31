@@ -23,6 +23,8 @@ SimpleForm.setup do |config|
   config.wrappers :default do |b|
     b.use :html5
     b.use :placeholder
+    b.use :maxlength # These two copy the length limits from the model to the box.
+    b.use :minlength
     b.use :described_by # Must come before :input, or the box is drawn without it.
     b.use :label, class: "form-label"
     b.use :input, class: "form-control", error_class: "is-invalid"
