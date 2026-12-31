@@ -79,7 +79,7 @@ RSpec.describe "Settings", type: :request do
     get settings_path
 
     expect(response.body).to include("read-only")
-    expect(response.body).not_to include("Save Profile")
+    expect(response.parsed_body.at_css("main form [type='submit']")).to be_nil
   end
 
   it "does not let the demo account change its links" do
@@ -94,13 +94,37 @@ RSpec.describe "Settings", type: :request do
     expect(Link.exists?(link.id)).to be(true)
   end
 
-  it "has one h1, then only h2s" do
+  it "has one h1, then one h2 for the links" do
     sign_in freelancer
 
     get settings_path
 
     headings = response.parsed_body.css("h1, h2, h3, h4, h5, h6").map(&:name)
-    expect(headings).to eq([ "h1", "h2", "h2", "h2" ])
+    expect(headings).to eq([ "h1", "h2" ])
+  end
+
+  describe "the card" do
+    before { sign_in freelancer }
+
+    def card
+      response.parsed_body.at_css("main .profile-card")
+    end
+
+    it "shows what clients see" do
+      freelancer.update!(bio: "Rails developer in Chicago")
+      freelancer.links.create!(label: "GitHub", url: "https://github.com/example")
+
+      get settings_path
+
+      expect(card&.text).to include(freelancer.display_name, "Rails developer in Chicago", "GitHub", "0 references")
+    end
+
+    it "never links to an address that was refused" do
+      patch settings_path, params: { user: { links_attributes: { "0" => { label: "Bad", url: "javascript:alert(1)" } } } }
+
+      expect(card&.text).to include("Bad")
+      expect(card.css("a")).to be_empty
+    end
   end
 
   describe "profile photo" do
@@ -158,6 +182,7 @@ RSpec.describe "Settings", type: :request do
 
       checkboxes = response.parsed_body.css("input[type='checkbox'][name$='[_destroy]']")
       expect(checkboxes.size).to eq(1)
+      expect(response.parsed_body.at_css("label[for='#{checkboxes.first["id"]}']").text).to eq("Remove GitHub")
     end
 
     it "removes a link and lowers links_count" do
