@@ -7,7 +7,7 @@
           <div class="card-body p-4">
             <h1 class="card-title h2 mb-4 fw-bold">Profile Settings</h1>
 
-            <%= form_with model: @user, url: settings_path, method: :patch do |f| %>
+            <%= simple_form_for @user, url: settings_path, method: :patch do |f| %>
 
               <% if @user.errors.any? %>
                 <div class="alert alert-danger" role="alert">
@@ -22,34 +22,47 @@
 
               <h2 class="h5 fw-bold mb-3 text-brand">Profile Photo</h2>
               <div class="mb-4">
-                <%= f.label :avatar_url, "Photo URL", class: "form-label" %>
-                <%= f.text_field :avatar_url, inputmode: "url", class: "form-control", placeholder: "https://example.com/your-photo.jpg" %>
-                <div class="form-text">Optional. Link to the photo itself, not the page it's on. On GitHub, that's github.com/your-username.png.</div>
+                <%= f.input :avatar_url,
+                            as: :string,
+                            label: "Photo URL",
+                            hint: "Optional. Link to the photo itself, not the page it's on. On GitHub, that's github.com/your-username.png.",
+                            placeholder: "https://example.com/your-photo.jpg",
+                            input_html: { inputmode: "url" } %>
               </div>
 
               <h2 class="h5 fw-bold mb-3 text-brand">Basic Info</h2>
               <div class="mb-3">
-                <%= f.label :display_name, "Your Name", class: "form-label" %>
-                <%= f.text_field :display_name, autocomplete: "name", class: "form-control" %>
+                <%= f.input :display_name,
+                            label: "Your Name",
+                            input_html: { autocomplete: "name" } %>
               </div>
 
               <div class="mb-4">
-                <%= f.label :bio, "Short Bio", class: "form-label" %>
-                <%= f.text_area :bio, class: "form-control", rows: 3 %>
+                <%= f.input :bio,
+                            label: "Short Bio",
+                            input_html: { rows: 3 } %>
               </div>
 
               <h2 class="h5 fw-bold mb-3 text-brand">Your Links</h2>
               <div class="form-text mb-3">Add up to <%= User::MAX_LINKS %> links to your portfolio, LinkedIn, GitHub, or any other site.</div>
 
-              <%= f.fields_for :links do |link_form| %>
+              <%= f.simple_fields_for :links do |link_form| %>
                 <div class="row mb-2">
                   <div class="col-4">
-                    <%= link_form.label :label, "Link #{link_form.index + 1} label", class: "visually-hidden" %>
-                    <%= link_form.text_field :label, class: "form-control", placeholder: "Label (e.g. LinkedIn)" %>
+                    <%= link_form.input :label,
+                                        required: false,
+                                        label: "Link #{link_form.index + 1} label",
+                                        label_html: { class: "visually-hidden" },
+                                        placeholder: "Label (e.g. LinkedIn)" %>
                   </div>
                   <div class="col-8">
-                    <%= link_form.label :url, "Link #{link_form.index + 1} address", class: "visually-hidden" %>
-                    <%= link_form.text_field :url, inputmode: "url", class: "form-control", placeholder: "example.com" %>
+                    <%= link_form.input :url,
+                                        as: :string,
+                                        required: false,
+                                        label: "Link #{link_form.index + 1} address",
+                                        label_html: { class: "visually-hidden" },
+                                        placeholder: "example.com",
+                                        input_html: { inputmode: "url" } %>
                     <% if link_form.object.persisted? %>
                       <div class="form-check mt-1">
                         <%= link_form.check_box :_destroy, class: "form-check-input" %>

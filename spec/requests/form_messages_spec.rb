@@ -20,6 +20,35 @@ RSpec.describe "Form messages", type: :request do
     end
   end
 
+  describe "Settings" do
+    before do
+      sign_in User.create!(email: "freelancer@example.com", password: "password123",
+                           display_name: "Test Freelancer", reviewable: true)
+    end
+
+    it "ties the photo's hint and error to its box, in that order" do
+      patch settings_path, params: { user: { avatar_url: "me.jpg" } }
+
+      photo_box = box("user[avatar_url]")
+      expect(photo_box["aria-invalid"]).to eq("true")
+      expect(messages_for(photo_box)).to match([ /\AOptional\. Link to the photo itself/, /\Amust be a link to a photo/ ])
+    end
+
+    it "marks only the box with the bad link address" do
+      patch settings_path, params: { user: { links_attributes: { "0" => { label: "Blog", url: "not-a-url" } } } }
+
+      invalid_boxes = response.parsed_body.css("[aria-invalid='true']").map { |box| box["name"] }
+      expect(invalid_boxes).to eq([ "user[links_attributes][0][url]" ])
+      expect(response.parsed_body.at_css("main [role='alert']").text).to include("Link address must be a web address")
+    end
+
+    it "requires only Your Name" do
+      get settings_path
+
+      expect(response.parsed_body.css("[required]").map { |box| box["name"] }).to eq([ "user[display_name]" ])
+    end
+  end
+
   def box(name)
     response.parsed_body.at_css("[name='#{name}']")
   end
