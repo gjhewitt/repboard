@@ -64,7 +64,8 @@
 .btn-primary,
 .btn-outline-primary,
 .btn-tint,
-.btn-danger {
+.btn-danger,
+.btn-outline-danger {
   --bs-btn-focus-box-shadow: 0 0 0 2px white, 0 0 0 5px var(--brand);
 }
 
@@ -412,13 +413,22 @@ h1, h2, h3, h4, h5, h6,
 
 @media (min-width: 576px) {
   .card-form-link {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) 6rem;
   }
 }
 
-/* Breaks a very long word instead of letting it run off the card or the form. */
+/* As tall as the boxes next to it. */
+.card-form-link .btn {
+  padding-block: 11px;
+}
+
+/* A link that goes away on Save. */
+.card-form-link:has(.btn-check:checked) .form-control {
+  text-decoration: line-through;
+}
+
+/* Breaks a very long word instead of letting it run off the card. */
 .profile-card p,
-.profile-card-link,
-.card-form-link label {
+.profile-card-link {
   overflow-wrap: anywhere;
 }

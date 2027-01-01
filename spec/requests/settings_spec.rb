@@ -206,7 +206,23 @@ RSpec.describe "Settings", type: :request do
 
       checkboxes = response.parsed_body.css("input[type='checkbox'][name$='[_destroy]']")
       expect(checkboxes.size).to eq(1)
-      expect(response.parsed_body.at_css("label[for='#{checkboxes.first["id"]}']").text).to eq("Remove GitHub")
+      expect(response.parsed_body.at_css("label[for='#{checkboxes.first["id"]}']").text.squish).to eq("Remove GitHub")
+    end
+
+    it "has an Add a link button that can't submit the form and stays hidden without JavaScript" do
+      get settings_path
+
+      button = response.parsed_body.at_css("[data-link-rows-target='button']")
+      expect(button&.text).to eq("Add a link")
+      expect(button["type"]).to eq("button")
+      expect(button["hidden"]).not_to be_nil
+      expect(button["data-action"]).to eq("link-rows#add")
+    end
+
+    it "gives the Add a link button all 5 rows to work with" do
+      get settings_path
+
+      expect(response.parsed_body.css("[data-controller='link-rows'] [data-link-rows-target='row']").size).to eq(5)
     end
 
     it "removes a link and lowers links_count" do
