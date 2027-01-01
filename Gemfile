@@ -50,7 +50,7 @@ group :test do
   gem "webmock"                       # Mock HTTP requests in tests
 end
 
-gem "devise", "~> 4.9"
+gem "devise", "~> 5.0"
 
 gem "kaminari", "~> 1.2"
 

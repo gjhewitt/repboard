@@ -398,6 +398,14 @@ task only once per process otherwise.
 Follow those files for new specs. Every PR that changes behavior adds or updates
 specs.
 
+**Deprecation warnings fail the specs.** A deprecation warning means "this still works, but a
+later version will remove it". `config.active_support.deprecation = :raise` in
+`config/environments/test.rb` turns each one into an error, because 4 warnings from Devise 4
+printed on every run and were easy to ignore. Don't set it back to `:stderr` to get the specs
+passing. The old code may be in a gem, even when the message points to our file, so check for a
+newer version of that gem first. One warning in `routes.rb` can fail over 100 specs at once.
+Development only logs these warnings, and production ignores them.
+
 **Browser specs.** They live in `spec/system` (`settings_card_spec.rb`) and are the only specs
 that run the JavaScript. They're slow, so write one only for something a request spec can't
 catch. Capybara does what a user does, like `fill_in` and `click_on`. Cuprite runs Chrome
