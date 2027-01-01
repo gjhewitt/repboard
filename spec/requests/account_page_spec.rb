@@ -56,6 +56,15 @@ RSpec.describe "Account page", type: :request do
   describe "PUT /users" do
     before { sign_in freelancer }
 
+    it "stays on Account and says it worked" do
+      put user_registration_path, params: { user: { email: "new@example.com", current_password: "password123" } }
+
+      expect(response).to redirect_to(edit_user_registration_path)
+      follow_redirect!
+      expect(key_card&.text).to include("new@example.com")
+      expect(response.body).to include("Your account has been updated successfully.")
+    end
+
     it "keeps the saved email on the key card after a failed save" do
       put user_registration_path, params: { user: { email: "typo@example.com", current_password: "wrong" } }
 
