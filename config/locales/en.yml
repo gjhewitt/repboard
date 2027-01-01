@@ -33,6 +33,7 @@ en:
       user:
         avatar_url: Photo URL
         display_name: Your name
+        password_confirmation: Password again
       user/links:
         label: Link label
         url: Link address

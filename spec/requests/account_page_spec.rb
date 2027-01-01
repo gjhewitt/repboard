@@ -43,6 +43,33 @@ RSpec.describe "Account page", type: :request do
 
       expect(response.body).to include("Your account")
     end
+
+    it "shows your name and email on the key card" do
+      sign_in freelancer
+
+      get edit_user_registration_path
+
+      expect(key_card&.text).to include("Test Freelancer", "freelancer@example.com")
+    end
+  end
+
+  describe "PUT /users" do
+    before { sign_in freelancer }
+
+    it "keeps the saved email on the key card after a failed save" do
+      put user_registration_path, params: { user: { email: "typo@example.com", current_password: "wrong" } }
+
+      expect(response).to have_http_status(422)
+      expect(key_card&.text).to include("freelancer@example.com")
+      expect(key_card&.text).not_to include("typo@example.com")
+    end
+
+    it "uses the box's name when the new passwords don't match" do
+      put user_registration_path, params: { user: { password: "newpass123", password_confirmation: "different", current_password: "password123" } }
+
+      expect(response.parsed_body.at_css("main [role='alert']").text).to include("Password again doesn't match Password")
+      expect(response.parsed_body.at_css("label[for='user_password_confirmation']").text.squish).to eq("New password again")
+    end
   end
 
   it "does not start sign up or Account inside a text box" do
@@ -53,6 +80,10 @@ RSpec.describe "Account page", type: :request do
     get edit_user_registration_path
     expect(response).to have_http_status(:ok)
     expect(autofocused_ids).to eq([])
+  end
+
+  def key_card
+    response.parsed_body.at_css(".key-card")
   end
 
   def autofocused_ids

@@ -22,6 +22,7 @@
   --page-bg: #EEF3F1;
   --tint: #EAF2F0;
   --strap: #3A9A95;
+  --key-card: #073F42;
 }
 
 /* Bootstrap's own buttons in RepBoard's colors. Bootstrap writes its blue inside each
@@ -395,9 +396,16 @@ h1, h2, h3, h4, h5, h6,
   border-radius: 14px;
 }
 
-.card-form .btn {
+.lanyard-main .btn {
   border-radius: 14px;
   font-weight: 700;
+}
+
+/* Two boxes side by side, or stacked on a phone. */
+.card-form-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 26px 20px;
 }
 
 .card-form-link {
@@ -419,9 +427,18 @@ h1, h2, h3, h4, h5, h6,
   .card-form {
     padding: 32px 34px;
   }
+
+  /* Lines up with the boxes inside the white panel. */
+  .card-form-inset {
+    padding-inline: 34px;
+  }
 }
 
 @media (min-width: 576px) {
+  .card-form-pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .card-form-link {
     grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) 6rem;
   }
@@ -441,4 +458,58 @@ h1, h2, h3, h4, h5, h6,
 .profile-card p,
 .profile-card-link {
   overflow-wrap: anywhere;
+}
+
+/* The dark key card on Account. */
+.key-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 214px;
+  padding: 20px 24px 22px;
+  border-radius: 26px;
+  background-color: var(--key-card);
+  color: white;
+}
+
+/* The dots on the right. They stop above the email, so it can use the full width. */
+.key-card::after {
+  content: "";
+  position: absolute;
+  top: 50px;
+  right: 22px;
+  width: 138px;
+  height: 115px;
+  background: radial-gradient(circle, color-mix(in srgb, var(--key-card) 80%, var(--strap)) 6px, transparent 6.5px) 0 0 / 23px 23px;
+}
+
+.key-card-icon {
+  width: 34px;
+  margin-top: auto;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Very long words break instead of running off the card. */
+.key-card-name,
+.key-card-email {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* The padding leaves room for the dots. */
+.key-card-name {
+  margin: 14px 0 6px;
+  padding-right: 150px;
+  font-family: "Bricolage Grotesque", system-ui, sans-serif;
+  font-size: 1.5625rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.key-card-email {
+  font-size: 0.875rem;
 }
