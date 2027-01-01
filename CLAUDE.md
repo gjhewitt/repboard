@@ -217,8 +217,18 @@ name and bio) for the profile and `/settings`. Use it with `render layout:` and 
 block is the bottom of the card, which is different on each page. The name is a `p` unless
 you pass `name_tag`. The profile passes `:h1`, but on Settings the `h1` is "Edit your card".
 Links on the Settings card are plain text. After a failed save, `@user` still holds what was
-typed, even a refused address like `javascript:alert(1)`. Skip links with no label too,
-because the controller adds blank ones to fill the form.
+typed, even a refused address like `javascript:alert(1)`. Skip links with no label, because
+the controller adds blank ones to fill the form, and links marked for removal.
+
+**The live card.** `card_preview_controller.js` copies what's typed on `/settings` onto the card.
+Nothing reaches the server until Save. One `input` action on the form covers every box, because
+input events bubble up. The photo updates on `change`, when someone leaves the box. Use
+`textContent`, never `innerHTML`, or typed HTML could run as code. The links box is always on the
+page, so the controller has somewhere to put new links. Keep it free of spaces when there are no
+links, or `:empty` won't hide it. Don't add `aria-live` to the card: a screen reader would
+interrupt on every key. The initials rule is in two places, `User#initials` and the controller's
+`initials`. Change both together. The request specs check that every hook is on the page, but
+they don't run the JavaScript.
 
 **The lanyard layout.** `.lanyard-page` is for signed-in pages with a card hanging from a
 strap. `.lanyard-card` holds the card and `.lanyard-main` holds the rest. The card is on top

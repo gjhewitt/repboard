@@ -119,6 +119,30 @@ RSpec.describe "Settings", type: :request do
       expect(card&.text).to include(freelancer.display_name, "Rails developer in Chicago", "GitHub", "0 references")
     end
 
+    it "has every hook the live card needs" do
+      get settings_path
+
+      hooks = response.parsed_body.css("[data-card-preview-target]").map { |element| element["data-card-preview-target"] }
+      expect(hooks.tally).to eq("nameBox" => 1, "bioBox" => 1, "photoBox" => 1, "row" => 5,
+                                "name" => 1, "initials" => 1, "bio" => 1, "photo" => 1, "links" => 1)
+    end
+
+    it "leaves no empty space on the card when there are no links" do
+      get settings_path
+
+      expect(card.at_css(".profile-card-links")&.inner_html).to eq("")
+    end
+
+    it "leaves out a link marked for removal after a failed save" do
+      github = freelancer.links.create!(label: "GitHub", url: "https://github.com/example")
+      freelancer.links.create!(label: "Portfolio", url: "https://example.com")
+
+      patch settings_path, params: { user: { avatar_url: "me.jpg", links_attributes: { "0" => { id: github.id, _destroy: "1" } } } }
+
+      expect(response).to have_http_status(422)
+      expect(card.css(".profile-card-link").map(&:text)).to eq([ "Portfolio" ])
+    end
+
     it "never links to an address that was refused" do
       patch settings_path, params: { user: { links_attributes: { "0" => { label: "Bad", url: "javascript:alert(1)" } } } }
 
