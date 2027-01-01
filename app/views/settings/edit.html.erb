@@ -1,18 +1,13 @@
 <% content_for :title, "Settings" %>
-<div class="lanyard-page">
+<div class="lanyard-page" data-controller="card-preview">
   <%# A section, not an aside: an aside is its own landmark, so it shouldn't sit inside main. %>
   <section class="lanyard-card" aria-label="Your card">
     <div class="profile-card">
       <%= render layout: "profiles/card_top", locals: { freelancer: @user } do %>
         <%# Plain text, not links. After a failed save these can hold an address that was refused. %>
-        <% links = @user.links.select { |link| link.label.present? } %>
-        <% if links.any? %>
-          <div class="d-flex flex-wrap gap-2 mt-3">
-            <% links.each do |link| %>
-              <span class="profile-card-link"><%= link.label %></span>
-            <% end %>
-          </div>
-        <% end %>
+        <% links = @user.links.select { |link| link.label.present? && !link.marked_for_destruction? } %>
+        <%= tag.div safe_join(links.map { |link| tag.span(link.label, class: "profile-card-link") }),
+                    class: "profile-card-links", data: { card_preview_target: "links" } %>
 
         <p class="reference fw-bold mb-0"><%= pluralize(@user.review_count, "reference") %></p>
       <% end %>
@@ -21,28 +16,28 @@
 
   <div class="lanyard-main">
     <h1 class="lanyard-heading">Edit your card</h1>
-    <p class="lead text-muted">This is what clients see.</p>
+    <p class="lead text-muted">This is what clients see. It changes as you type.</p>
 
-    <%= simple_form_for @user, url: settings_path, method: :patch, html: { class: "card-form" } do |f| %>
+    <%= simple_form_for @user, url: settings_path, method: :patch, html: { class: "card-form", data: { action: "input->card-preview#update" } } do |f| %>
       <%= render "shared/form_errors", record: @user %>
 
-      <%= f.input :display_name, label: "Your name", input_html: { autocomplete: "name" } %>
+      <%= f.input :display_name, label: "Your name", input_html: { autocomplete: "name", data: { card_preview_target: "nameBox" } } %>
 
-      <%= f.input :bio, label: "Short bio", input_html: { rows: 4 } %>
+      <%= f.input :bio, label: "Short bio", input_html: { rows: 4, data: { card_preview_target: "bioBox" } } %>
 
       <%= f.input :avatar_url,
                   as: :string,
                   label: "Photo URL",
                   hint: "Optional. Link to the photo itself, not the page it's on. On GitHub, that's github.com/your-username.png.",
                   placeholder: "https://example.com/your-photo.jpg",
-                  input_html: { inputmode: "url" } %>
+                  input_html: { inputmode: "url", data: { card_preview_target: "photoBox", action: "change->card-preview#updatePhoto" } } %>
 
       <div>
         <h2 class="card-form-heading">Links</h2>
         <p class="hint mt-0 mb-2">Up to <%= User::MAX_LINKS %>. Your portfolio, GitHub, LinkedIn or any other site.</p>
 
         <%= f.simple_fields_for :links do |link_form| %>
-          <div class="card-form-link">
+          <div class="card-form-link" data-card-preview-target="row">
             <%= link_form.input :label,
                                 required: false,
                                 label: "Link #{link_form.index + 1} label",

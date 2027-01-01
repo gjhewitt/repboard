@@ -80,6 +80,7 @@ class User < ApplicationRecord
   end
 
   # First letter of the first and last names, for people without a photo.
+  # card_preview_controller.js has the same rule. Change both together.
   def initials
     names = display_name.split
     names = [ names.first, names.last ] if names.many?

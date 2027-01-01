@@ -5,8 +5,8 @@
 
 <div class="profile-card-body">
   <div class="profile-card-top">
-    <div class="profile-card-photo">
-      <span aria-hidden="true"><%= freelancer.initials %></span>
+    <div class="profile-card-photo" data-card-preview-target="photo">
+      <span aria-hidden="true" data-card-preview-target="initials"><%= freelancer.initials %></span>
       <% if freelancer.avatar_url.present? %>
         <img src="<%= freelancer.avatar_url %>" alt="Photo of <%= freelancer.display_name %>" data-controller="photo" data-action="error->photo#remove">
       <% end %>
@@ -14,8 +14,8 @@
     <p class="text-muted small text-end mb-1">On RepBoard since <%= freelancer.created_at.strftime("%b %Y") %></p>
   </div>
 
-  <%= content_tag name_tag, freelancer.display_name, class: "profile-card-name" %>
-  <p class="text-muted mb-0"><%= freelancer.bio %></p>
+  <%= content_tag name_tag, freelancer.display_name, class: "profile-card-name", data: { card_preview_target: "name" } %>
+  <p class="text-muted mb-0" data-card-preview-target="bio"><%= freelancer.bio %></p>
 
   <%= yield %>
 </div>
