@@ -42,6 +42,8 @@ group :development do
 end
 
 group :test do
+  gem "capybara"                      # Browser specs: finds and clicks things like a person
+  gem "cuprite"                       # Browser specs: runs Chrome
   gem "rails-controller-testing"      # Controller test helpers
   gem "rspec-html-matchers"           # HTML matchers for tests
   gem "shoulda-matchers", "~> 6.4"    # One-liner tests for common patterns

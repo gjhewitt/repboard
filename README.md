@@ -19,6 +19,7 @@ A portable reputation platform that lets freelancers collect structured client f
 - Ruby 3.4.13 (see `.ruby-version`)
 - Bundler 2.6.5 (`gem install bundler -v 2.6.5`)
 - PostgreSQL 15
+- Google Chrome, for the browser specs (they also need internet)
 
 JavaScript is served with importmap, so you don't need Node.js.
 

@@ -227,8 +227,8 @@ input events bubble up. The photo updates on `change`, when someone leaves the b
 page, so the controller has somewhere to put new links. Keep it free of spaces when there are no
 links, or `:empty` won't hide it. Don't add `aria-live` to the card: a screen reader would
 interrupt on every key. The initials rule is in two places, `User#initials` and the controller's
-`initials`. Change both together. The request specs check that every hook is on the page, but
-they don't run the JavaScript. It also updates once in `connect()`, because after the Back button
+`initials`. Change both together. `settings_card_spec.rb` runs the JavaScript in Chrome, and fails
+if the two stop matching. The card also updates once in `connect()`, because after the Back button
 some browsers put unsaved typing back in the boxes. The photo only updates then if its box
 changed, so it doesn't load twice on every visit.
 
@@ -388,8 +388,7 @@ so changes to that file, like `lang="en"`, wouldn't reach them.
 
 ## Testing
 
-RSpec with Shoulda Matchers and WebMock. No browser specs yet; add Capybara and a
-driver back, at current versions, with the first system spec. Established style:
+RSpec with Shoulda Matchers, WebMock, Capybara and Cuprite. Established style:
 model specs in `spec/models` (`review_spec.rb`, `user_spec.rb`) for validations,
 scopes, and model methods; request specs in `spec/requests` (`flags_spec.rb`,
 `profiles_spec.rb`, `user_registration_spec.rb`) for HTTP behavior and ownership.
@@ -398,6 +397,22 @@ tasks once in `before(:all)`, and call `reenable` before every `invoke` — Rake
 task only once per process otherwise.
 Follow those files for new specs. Every PR that changes behavior adds or updates
 specs.
+
+**Browser specs.** They live in `spec/system` (`settings_card_spec.rb`) and are the only specs
+that run the JavaScript. They're slow, so write one only for something a request spec can't
+catch. Capybara does what a user does, like `fill_in` and `click_on`. Cuprite runs Chrome
+without opening a window. To write one:
+- Use `sign_in`, then `visit`. Then wait for something only the JavaScript shows, like the
+  "Add a link" button. If the spec types first, it can pass on a page that's broken.
+- Check the page with `have_text`, `have_css` and `have_field`. They wait up to 2 seconds, so
+  don't add `sleep`.
+- Once it passes, break the code it covers and make sure it fails.
+
+They need Google Chrome. They also need internet, because Bootstrap loads from a CDN. Helium
+doesn't work: Cuprite can't reset it between specs, so only the first one passes. A failed spec
+saves a screenshot in `tmp/capybara`. Use Cuprite, not Selenium, because Capybara 3.40.0 fails
+its cleanup with Selenium on Chrome 158 and up. Keep Chrome's back-forward cache off in
+`rails_helper.rb`. With it on, the Back button spec passes even without the fix it tests.
 
 ## Workflow
 

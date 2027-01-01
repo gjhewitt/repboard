@@ -7,6 +7,7 @@ abort("The Rails environment is running in production mode!") if Rails.env.produ
 require "rspec/rails"
 # Add additional requires below this line. Rails is not loaded until this point!
 require "pundit/rspec"
+require "capybara/cuprite"
 
 # Requires supporting ruby files with custom matchers and macros, etc, in
 # spec/support/ and its subdirectories. Files matching `spec/**/*_spec.rb` are
@@ -49,6 +50,18 @@ RSpec.configure do |config|
 
   config.before(:each, type: :request) do
     Rails.application.reload_routes_unless_loaded
+  end
+
+  # Browser specs run in Chrome, without opening a window.
+  config.include Devise::Test::IntegrationHelpers, type: :system
+  config.before(:each, type: :system) do
+    Rails.application.reload_routes_unless_loaded
+    # Up to 30 seconds for Chrome to start and for a page to load. GitHub's computers can be slow.
+    # Without the cache setting, Chrome can bring a page back from memory after Back,
+    # which hides bugs in connect().
+    driven_by :cuprite, screen_size: [ 1400, 900 ],
+                        options: { process_timeout: 30, timeout: 30,
+                                   browser_options: { "disable-back-forward-cache" => nil } }
   end
 
   # Remove this line if you're not using ActiveRecord or ActiveRecord fixtures
