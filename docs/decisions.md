@@ -634,3 +634,27 @@ partial.
 the real one. I put the top half in one partial, and each page passes in its own bottom half. On
 Settings the links are plain text, because after a failed save the page can still hold an
 address I refused."
+
+## Update the Settings card in the browser, not on the server (2027-01-01)
+
+**Decision:** A Stimulus controller copies what's typed on Settings onto the card. Nothing is
+sent to the server until Save.
+
+**Alternatives considered:**
+- *Ask the server for a new card on every key.* The HTML and the initials rule would stay in one
+  place. But every key would wait for a reply, and slow replies could arrive out of order and
+  show old text.
+- *Ask the server after a short pause in typing.* Fewer requests, but the card would lag behind,
+  and it would need a new route just for the preview.
+- *Update the card only after Save.* That's how it was. It needs no JavaScript, but people
+  couldn't see a change until it was already public.
+
+**Why:** The browser already has everything the card needs, so the card changes right away. It
+uses `textContent`, so typed HTML shows as text and can't run. The cost is that the initials rule
+is now in Ruby and in JavaScript, and no spec checks that they match. A comment on each one
+points to the other. Without JavaScript, the card still shows what's saved.
+
+**How I'd say it in an interview:** "The card only repeats what's already in the form, so I
+update it in the browser and don't send a request on every key. The trade-off is that one small
+rule, the initials, lives in both Ruby and JavaScript. I left a comment on each so they change
+together."
