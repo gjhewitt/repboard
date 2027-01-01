@@ -710,3 +710,25 @@ And browser specs are slow. On my Mac these 6 take about 9 seconds, and the othe
 specs for the page that depends on it most. I picked Cuprite because the newest Capybara breaks
 with Selenium on current Chrome. I stopped at six, because they take longer than the rest of my
 specs put together."
+
+## Fail the specs on deprecation warnings now, not at Rails 8.2 (2027-01-01)
+
+**Decision:** In the specs, a deprecation warning is an error. Development still logs them, and
+production ignores them.
+
+**Alternatives considered:**
+- *Keep printing them.* Nothing fails for a warning that isn't urgent. But 4 warnings from
+  Devise printed on every run, and it was easy to scroll past them.
+- *Wait and fix them when I upgrade to Rails 8.2.* It's less work today. But the warnings would
+  have become broken sign-in routes, in the middle of a bigger upgrade.
+- *Fail only on warnings I list.* Rails has a setting for that. But I'd have to know about a
+  warning before I could list it, and the new ones are the ones I'd miss.
+
+**Why:** A warning is cheapest to fix when it first shows up, because the change that caused it
+is right there in the PR. Before I relied on the setting, I turned it on with the old Devise, and
+166 of 274 specs failed. With Devise 5, all 274 pass. There are two costs. A gem update can now
+fail the specs over something that still works. And it only catches code the specs run.
+
+**How I'd say it in an interview:** "Devise was printing four warnings about code that Rails 8.2
+removes. I upgraded Devise, then made the specs fail on any new warning. Now I find out in the PR
+that causes it, not in the middle of a Rails upgrade."
