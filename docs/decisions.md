@@ -658,3 +658,29 @@ points to the other. Without JavaScript, the card still shows what's saved.
 update it in the browser and don't send a request on every key. The trade-off is that one small
 rule, the initials, lives in both Ruby and JavaScript. I left a comment on each so they change
 together."
+
+## Hide link rows that are already there instead of building new ones (2027-01-01)
+
+**Decision:** Settings always sends all 5 link rows. A Stimulus controller hides the empty ones,
+and "Add a link" shows them one at a time.
+
+**Alternatives considered:**
+- *Build each new row in JavaScript.* The row's HTML would be in the page and in the JavaScript.
+  If I changed one and forgot the other, a new link might not save. I'd also have to count to 5
+  in the JavaScript.
+- *Copy a row from a `<template>` tag.* This is the usual way when there's no limit. The HTML
+  stays in Rails, but the JavaScript still has to give each new row its own number and stop at 5.
+- *Ask the server for a new row.* It needs a new route and makes people wait for a row that's
+  always the same.
+- *Keep showing all 5 rows.* It needs no JavaScript, but someone with one link sees four empty
+  rows, and that's a lot of scrolling on a phone.
+
+**Why:** Rails was already sending all 5 rows, so the controller only has to hide and show them.
+The limit takes care of itself, because there's no sixth row to show. Without JavaScript, all 5
+rows show and the form still works. There are two costs. On a slow connection, the empty rows can
+show for a moment before the JavaScript hides them. And with 5 saved links, you have to remove one
+and save before you can add another.
+
+**How I'd say it in an interview:** "Rails already sends all five link rows, so my JavaScript
+doesn't build anything. It hides the empty rows and shows one when you press the button. That works
+because the limit is small. With no limit, I'd copy a row from a template tag instead."

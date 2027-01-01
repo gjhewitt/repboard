@@ -32,12 +32,12 @@
                   placeholder: "https://example.com/your-photo.jpg",
                   input_html: { inputmode: "url", data: { card_preview_target: "photoBox", action: "change->card-preview#updatePhoto" } } %>
 
-      <div>
+      <div data-controller="link-rows">
         <h2 class="card-form-heading">Links</h2>
         <p class="hint mt-0 mb-2">Up to <%= User::MAX_LINKS %>. Your portfolio, GitHub, LinkedIn or any other site.</p>
 
         <%= f.simple_fields_for :links do |link_form| %>
-          <div class="card-form-link" data-card-preview-target="row">
+          <div class="card-form-link" data-card-preview-target="row" data-link-rows-target="row">
             <%= link_form.input :label,
                                 required: false,
                                 label: "Link #{link_form.index + 1} label",
@@ -51,13 +51,18 @@
                                 placeholder: "example.com",
                                 input_html: { inputmode: "url" } %>
             <% if link_form.object.persisted? %>
-              <div class="form-check">
-                <%= link_form.check_box :_destroy, class: "form-check-input" %>
-                <%= link_form.label :_destroy, "Remove #{link_form.object.label_was}", class: "form-check-label" %>
+              <%# Still a checkbox, drawn as a button. Press it again to keep the link. %>
+              <div>
+                <%= link_form.check_box :_destroy, class: "btn-check" %>
+                <%= link_form.label :_destroy, class: "btn btn-outline-danger" do %>
+                  Remove <span class="visually-hidden"><%= link_form.object.label_was %></span>
+                <% end %>
               </div>
             <% end %>
           </div>
         <% end %>
+
+        <button type="button" class="btn btn-tint" hidden data-link-rows-target="button" data-action="link-rows#add">Add a link</button>
       </div>
 
       <% if policy(@user).update? %>

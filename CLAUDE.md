@@ -228,7 +228,20 @@ page, so the controller has somewhere to put new links. Keep it free of spaces w
 links, or `:empty` won't hide it. Don't add `aria-live` to the card: a screen reader would
 interrupt on every key. The initials rule is in two places, `User#initials` and the controller's
 `initials`. Change both together. The request specs check that every hook is on the page, but
-they don't run the JavaScript.
+they don't run the JavaScript. It also updates once in `connect()`, because after the Back button
+some browsers put unsaved typing back in the boxes. The photo only updates then if its box
+changed, so it doesn't load twice on every visit.
+
+**The link rows.** The server always sends all 5 rows on `/settings`. `link_rows_controller.js`
+hides the empty ones, and "Add a link" shows them one at a time. It never builds HTML, and
+`User::MAX_LINKS` is the only place the limit is set. "Add a link" is `hidden` in the HTML, so
+without JavaScript all 5 rows show and there's no button that does nothing. It needs
+`type="button"`, or pressing it would submit the form. Never hide a row that has a Remove box. It's
+a saved link, and after a failed save its errors are in that row, even with both boxes blank.
+"Remove" is a checkbox drawn as a button, with Bootstrap's `btn-check`. Keep the checkbox right
+before its label, because Bootstrap styles the label through its neighbor. Pressing it again keeps
+the link. A link marked for removal gets a line through its text, so color isn't the only sign.
+With 5 saved links, you have to remove one and save before adding another, or type over an old one.
 
 **The lanyard layout.** `.lanyard-page` is for signed-in pages with a card hanging from a
 strap. `.lanyard-card` holds the card and `.lanyard-main` holds the rest. The card is on top
