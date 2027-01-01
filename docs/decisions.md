@@ -732,3 +732,30 @@ fail the specs over something that still works. And it only catches code the spe
 **How I'd say it in an interview:** "Devise was printing four warnings about code that Rails 8.2
 removes. I upgraded Devise, then made the specs fail on any new warning. Now I find out in the PR
 that causes it, not in the middle of a Rails upgrade."
+
+## Share the lanyard layout with Account, but not the profile card partial (2027-01-01)
+
+**Decision:** Account uses the same lanyard layout as Settings. The card on it is its own small
+key card, not the `profiles/_card_top` partial.
+
+**Alternatives considered:**
+- *Use `profiles/_card_top` on Account too.* It's already built. But it shows the photo, bio and
+  join date, and you can't change any of those on Account. Clients don't have a public profile, so
+  they'd see a card nobody else can.
+- *Add options to the partial so it can draw both cards.* It's one file instead of two. But the
+  cards only have the slot and the name in common, so most of the file would be `if`s. A change
+  for Account could break Settings.
+- *Put the key card in its own partial.* Only Account uses it, so it would just be one more file
+  to open.
+- *Keep the old centered card.* There's nothing to build. But Settings and Account are next to
+  each other in the navbar, and they'd look like two different sites.
+
+**Why:** The strap, the columns and the white panel are the same on both pages, so they share those
+CSS classes. What the cards are for is different. The one on Settings is what clients see, and the
+one on Account is how you sign in. There's a cost. If I change the rounded corners on one card, I
+have to remember the other.
+
+**How I'd say it in an interview:** "Settings and Account look alike, so I could have shared the
+card too. But one card is what clients see and the other is how you sign in. I shared the layout,
+because it's the same on both pages, and kept the cards separate, because they'd change for
+different reasons."

@@ -249,6 +249,19 @@ on phones and on the left from 992px. The strap is `.lanyard-card::before`. It s
 navbar, so don't add space above `.lanyard-page`. If the card's slot moves, change the
 strap's 110px too. The card goes in a `section`, not an `aside`, because an `aside` is its
 own landmark and shouldn't sit inside `main`. `.card-form` is the white panel around the form.
+`.card-form-pair` puts two boxes side by side from 576px. `.card-form-inset` lines up what's
+under the panel with the boxes inside it. Its 34px matches the panel's padding, so change both
+together.
+
+**The key card.** Account (`devise/registrations/edit`) uses the lanyard layout with its own dark
+`.key-card`, not `profiles/_card_top`. The card shows `email_in_database`, which is the saved
+email. After a failed save, `email` is what was typed, and that doesn't get anyone in. Don't hide
+the card from screen readers. The name isn't in the form, and after a failed save the card is the
+only place with the saved email. The dots stop above the email, so the email gets the full width.
+`after_update_path_for` in `Users::RegistrationsController` keeps people on Account after a change.
+The error for the second password box says "Password again", from `password_confirmation` in
+`en.yml`. Sign up uses that name as its label. Account and "Change your password" have their own
+label, "New password again".
 
 **Profile photo.** `User#avatar_url` is an optional link to an image, not an upload.
 On top of the `WebAddress` rules, `http://` becomes `https://`, and there must be
@@ -329,11 +342,13 @@ real query (`public_reviews.count`), not the cached column.
 adding or deleting the file is the whole change.
 Colors live once, as CSS variables at the top of `application.css`, named by their job.
 `--brand` is for buttons and links, `--ink` for text, `--soft` for quieter text and
-`--error` for form errors. `--field-border` is the outline of text boxes, menus and
-checkboxes. Keep it at least 3 to 1 on both white and `--page-bg`.
-`--accent` is for the review form's stars and the disputed label, with dark text on it:
-it's too light for text or buttons on white. `--tint` is the pale box behind links and
-references. `--strap` is the thin stripe on the lanyard. Bootstrap's own classes and
+`--error` for form errors and `btn-outline-danger`. Don't use Bootstrap's own red for text on
+`--page-bg`: it's 4.0 to 1 and text needs 4.5. `--error` is 5.8. `--field-border` is the outline
+of text boxes, menus and checkboxes. Keep it at least 3 to 1 on both white and `--page-bg`.
+`--accent` is for the review form's stars, the key on the key card and the disputed label, with
+dark text on it: it's too light for text or buttons on white. `--tint` is the pale box behind
+links and references. `--strap` is the thin stripe on the lanyard, and `--key-card` is the dark
+background of the key card. Bootstrap's own classes and
 variables point at these, so `btn-primary` and links are teal, not blue. The page color is
 set on `body`, not in `--bs-body-bg`, which cards and text boxes also use. Red buttons only
 mean removing something. No inline styles: they beat the stylesheet, so they block hover
@@ -345,7 +360,7 @@ headings, Figtree (400 and 700) for everything else. To use another weight, add 
 that link first.
 
 **Page titles and the skip link.** Every new page sets `content_for :title` on its first
-line, and the layout adds "| RepBoard". Sign-in and account pages get theirs from the
+line, and the layout adds "| RepBoard". Sign in, sign up and password pages get theirs from the
 `title` passed to `devise/shared/_card`, which is also the page's heading. The layout uses
 `safe_join` because `.join` escapes a name like Pat O'Brien twice. The skip link stays
 first in `<body>` and points to `id="main"` on `<main>`. It needs `z-3` and `bg-white`, or
