@@ -61,6 +61,16 @@
   --bs-btn-active-border-color: var(--bs-btn-hover-bg);
 }
 
+/* Bootstrap's red is too light for text on the page's pale green. This one is 5.8 to 1. */
+.btn-outline-danger {
+  --bs-btn-color: var(--error);
+  --bs-btn-border-color: var(--error);
+  --bs-btn-hover-bg: var(--error);
+  --bs-btn-hover-border-color: var(--error);
+  --bs-btn-active-bg: var(--error);
+  --bs-btn-active-border-color: var(--error);
+}
+
 .btn-primary,
 .btn-outline-primary,
 .btn-tint,
