@@ -9,4 +9,9 @@ class Users::RegistrationsController < Devise::RegistrationsController
   def authorize_account_change
     authorize resource
   end
+
+  # Stay on Account after a change, like Settings does. Devise would go to the home page.
+  def after_update_path_for(_resource)
+    edit_user_registration_path
+  end
 end
