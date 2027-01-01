@@ -8,6 +8,12 @@ export default class extends Controller {
     "name", "initials", "bio", "photo", "links"
   ]
 
+  // After the Back button, the browser can put unsaved typing back in the boxes.
+  connect() {
+    this.update()
+    if (this.photoBoxTarget.value !== this.photoBoxTarget.defaultValue) this.updatePhoto()
+  }
+
   update() {
     this.nameTarget.textContent = this.nameBoxTarget.value
     this.initialsTarget.textContent = this.initials
