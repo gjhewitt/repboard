@@ -651,13 +651,13 @@ sent to the server until Save.
 
 **Why:** The browser already has everything the card needs, so the card changes right away. It
 uses `textContent`, so typed HTML shows as text and can't run. The cost is that the initials rule
-is now in Ruby and in JavaScript, and no spec checks that they match. A comment on each one
-points to the other. Without JavaScript, the card still shows what's saved.
+is now in Ruby and in JavaScript. A comment on each one points to the other, and a browser spec
+fails if they stop matching. Without JavaScript, the card still shows what's saved.
 
 **How I'd say it in an interview:** "The card only repeats what's already in the form, so I
 update it in the browser and don't send a request on every key. The trade-off is that one small
-rule, the initials, lives in both Ruby and JavaScript. I left a comment on each so they change
-together."
+rule, the initials, lives in both Ruby and JavaScript. I left a comment on each, and a browser
+spec checks that they match."
 
 ## Hide link rows that are already there instead of building new ones (2027-01-01)
 
@@ -684,3 +684,29 @@ and save before you can add another.
 **How I'd say it in an interview:** "Rails already sends all five link rows, so my JavaScript
 doesn't build anything. It hides the empty rows and shows one when you press the button. That works
 because the limit is small. With no limit, I'd copy a row from a template tag instead."
+
+## Run the browser specs with Cuprite, not Selenium (2027-01-01)
+
+**Decision:** Browser specs use Capybara with Cuprite, which runs Chrome directly. There are 6,
+all for the card on Settings. Everything else stays in model and request specs.
+
+**Alternatives considered:**
+- *Selenium.* It's the Rails default, and it works with more browsers. But the newest Capybara
+  (3.40.0) fails its cleanup after every spec on Chrome 158 and up. The fix is written, but it
+  isn't in a release yet.
+- *Selenium, with Capybara's code straight from GitHub.* That has the fix. But I'd depend on
+  code that hasn't been released, and I'd have to remember to switch back.
+- *Playwright.* It can also test Firefox and Safari's engine. But it needs Node, and RepBoard
+  doesn't use Node for anything else.
+- *No browser specs.* The suite stays fast. But request specs only check the HTML, so the live
+  card could break and every spec would still pass.
+
+**Why:** Cuprite isn't affected by that bug, and it doesn't need a separate driver program that
+has to match Chrome's version. There are costs. It only runs Chrome and browsers like it, and even
+then not all of them: in Helium, only the first spec passed. One person makes most of its releases.
+And browser specs are slow. On my Mac these 6 take about 9 seconds, and the other 268 take about 4.
+
+**How I'd say it in an interview:** "Request specs can't run JavaScript, so I added a few browser
+specs for the page that depends on it most. I picked Cuprite because the newest Capybara breaks
+with Selenium on current Chrome. I stopped at six, because they take longer than the rest of my
+specs put together."
